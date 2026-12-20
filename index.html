@@ -2,8 +2,9 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <title>The Sims 4 Name Generator</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -52,12 +53,13 @@
     body {
       font-family: 'Nunito', sans-serif;
       min-height: 100vh;
+      min-height: 100dvh;
       background: var(--bg-gradient);
       background-attachment: fixed;
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      padding: 16px 12px 36px;
+      padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
       color: var(--text);
       overflow-x: hidden;
       position: relative;
@@ -82,24 +84,36 @@
     }
 
     .app {
-      width: 100%; max-width: 480px;
+      width: 100%;
+      max-width: 480px;
       background: var(--card);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-radius: 30px;
-      padding: 18px 18px 22px;
+      padding: 18px 16px 22px;
       border: 2px solid rgba(255, 255, 255, 0.65);
       box-shadow: var(--shadow-app);
-      position: relative; z-index: 2;
-      transition: background 0.3s ease, border-color 0.3s ease;
+      position: relative;
+      z-index: 2;
+      transition: background 0.3s ease, border-color 0.3s ease, max-width 0.25s ease;
     }
     body.dark .app { border-color: rgba(255, 255, 255, 0.12); }
 
-    .top-controls { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .top-controls {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
 
     .seg-group {
-      display: inline-flex; background: var(--pill-bg); padding: 3px; border-radius: 999px;
-      border: 1px solid var(--border-soft); gap: 2px;
+      display: inline-flex;
+      background: var(--pill-bg);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      gap: 2px;
     }
 
     .seg-btn {
@@ -113,9 +127,16 @@
     }
 
     .theme-btn {
-      border: 1px solid var(--border-soft); background: var(--pill-bg); color: var(--text);
-      width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 0.95rem;
-      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border-soft);
+      background: var(--pill-bg);
+      color: var(--text);
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: transform 0.15s ease, background 0.2s ease;
     }
     .theme-btn:hover { transform: scale(1.08); }
@@ -123,10 +144,17 @@
     .header { text-align: center; margin-bottom: 10px; }
 
     .brand-line {
-      display: inline-flex; align-items: center; gap: 7px;
-      font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 0.92rem;
-      letter-spacing: 0.6px; color: #1b7e3c; background: rgba(76, 209, 55, 0.14);
-      padding: 4px 12px; border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.6px;
+      color: #1b7e3c;
+      background: rgba(76, 209, 55, 0.14);
+      padding: 4px 12px;
+      border-radius: 999px;
     }
     body.dark .brand-line { color: #86efac; background: rgba(76, 209, 55, 0.18); }
 
@@ -137,75 +165,151 @@
       filter: drop-shadow(0 0 5px #4cd137);
     }
 
-    h1 { font-family: 'Fredoka', sans-serif; font-size: 1.9rem; line-height: 1.05; margin-top: 4px; color: var(--text); }
+    h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.9rem;
+      line-height: 1.05;
+      margin-top: 4px;
+      color: var(--text);
+    }
 
     .pink-ribbon {
-      display: inline-block; margin-top: 5px;
-      background: linear-gradient(90deg, #ff3e80, #ff6b9d); color: #fff;
-      font-family: 'Fredoka', sans-serif; font-size: 0.92rem;
-      padding: 5px 18px; border-radius: 999px;
+      display: inline-block;
+      margin-top: 5px;
+      background: linear-gradient(90deg, #ff3e80, #ff6b9d);
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.92rem;
+      padding: 5px 18px;
+      border-radius: 999px;
       box-shadow: 0 5px 14px rgba(255, 62, 128, 0.38);
       transform: rotate(-1.2deg);
     }
 
+    /* Основная сетка: mobile-first */
+    .layout {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .layout-left, .layout-right {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
     /* Вкладки режимов */
     .mode-tabs {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;
-      background: var(--pill-bg); border: 1px solid var(--border-soft);
-      padding: 4px; border-radius: 16px; margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border-soft);
+      padding: 4px;
+      border-radius: 16px;
     }
 
     .mode-btn {
-      border: none; background: transparent; color: var(--pill-text);
-      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.8rem;
-      padding: 8px 6px; border-radius: 12px; cursor: pointer; transition: all 0.15s;
+      border: none;
+      background: transparent;
+      color: var(--pill-text);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 8px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
       white-space: nowrap;
     }
     .mode-btn.active {
-      background: linear-gradient(135deg, #6c5ce7, #00a8ff); color: #fff;
+      background: linear-gradient(135deg, #6c5ce7, #00a8ff);
+      color: #fff;
       box-shadow: 0 4px 12px rgba(0,168,255,0.35);
     }
 
-    .filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .filters { display: flex; flex-direction: column; gap: 8px; }
 
-    .scroll-row { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
+    .scroll-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 2px 4px;
+      scrollbar-width: none;
+    }
     .scroll-row::-webkit-scrollbar { display: none; }
 
     .pill {
-      border: 1px solid var(--border-soft); background: var(--pill-bg); color: var(--pill-text);
-      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.78rem;
-      padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
-      transition: all 0.16s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      border: 1px solid var(--border-soft);
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
     }
     .pill:hover { transform: translateY(-1px); }
     .pill.active {
-      background: linear-gradient(135deg, #6c5ce7, #00a8ff); color: #fff; border-color: transparent;
+      background: linear-gradient(135deg, #6c5ce7, #00a8ff);
+      color: #fff;
+      border-color: transparent;
       box-shadow: 0 4px 12px rgba(0, 168, 255, 0.38);
     }
 
     .sub-controls {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      font-size: 0.78rem; font-weight: 800; color: var(--muted); padding: 0 2px; flex-wrap: wrap;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 0 2px;
+      flex-wrap: wrap;
     }
 
     .mini-pills {
-      display: inline-flex; background: rgba(120, 130, 170, 0.14);
-      padding: 3px; border-radius: 999px; gap: 2px;
+      display: inline-flex;
+      background: rgba(120, 130, 170, 0.14);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
     }
 
     .mini-pill {
-      border: none; background: transparent; color: var(--pill-text);
-      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.72rem;
-      padding: 4px 9px; border-radius: 999px; cursor: pointer; transition: all 0.15s;
+      border: none;
+      background: transparent;
+      color: var(--pill-text);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    .mini-pill.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.14); }
+    .mini-pill.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.14);
+    }
 
     /* Экран генератора */
     .screen {
       background: linear-gradient(180deg, #1b8fb8 0%, #59c6e6 52%, #9be15d 100%);
-      border-radius: 24px; padding: 16px 14px 16px; border: 4px solid #fff;
+      border-radius: 24px;
+      padding: 16px 14px 16px;
+      border: 4px solid #fff;
       box-shadow: inset 0 4px 12px rgba(0,0,0,0.18), 0 10px 24px rgba(0, 130, 200, 0.25);
-      position: relative; overflow: hidden; margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
     }
     body.dark .screen {
       border-color: rgba(255, 255, 255, 0.85);
@@ -213,20 +317,44 @@
     }
 
     .screen-top {
-      display: flex; justify-content: space-between; align-items: center;
-      color: #fff; font-size: 0.78rem; font-weight: 800;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.35); margin-bottom: 10px; gap: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.35);
+      margin-bottom: 10px;
+    }
+
+    .screen-top > span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .combo-badge {
-      background: rgba(0,0,0,0.24); padding: 2px 8px; border-radius: 999px;
-      font-size: 0.7rem; white-space: nowrap;
+      background: rgba(0,0,0,0.24);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      max-width: 58%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .name-card {
-      background: var(--surface); border-radius: 18px; padding: 14px 14px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.16); text-align: center;
-      margin-bottom: 12px; position: relative; transition: transform 0.2s ease, background 0.3s ease;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+      text-align: center;
+      margin-bottom: 12px;
+      position: relative;
+      transition: transform 0.2s ease, background 0.3s ease;
     }
     .name-card.pop { animation: popCard 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
 
@@ -237,23 +365,41 @@
     }
 
     .sim-name {
-      font-family: 'Fredoka', sans-serif; font-size: 1.66rem; font-weight: 700;
-      color: var(--text); line-height: 1.15; word-break: break-word;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.66rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.15;
+      word-break: break-word;
     }
 
     .name-vibe {
-      margin-top: 5px; font-size: 0.74rem; font-weight: 800; color: #7c66dc;
-      text-transform: uppercase; letter-spacing: 0.4px; word-break: break-word;
+      margin-top: 5px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #7c66dc;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      word-break: break-word;
     }
     body.dark .name-vibe { color: #a78bfa; }
 
     .generate-btn {
-      width: 100%; border: none;
+      width: 100%;
+      border: none;
       background: linear-gradient(180deg, #ff5ca8 0%, #e91e63 52%, #ad1457 100%);
-      color: #fff; font-family: 'Fredoka', sans-serif; font-size: 1.16rem; font-weight: 700;
-      padding: 14px 18px; border-radius: 999px; cursor: pointer;
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.16rem;
+      font-weight: 700;
+      padding: 14px 18px;
+      border-radius: 999px;
+      cursor: pointer;
       box-shadow: 0 5px 0 #7b0c45, 0 9px 18px rgba(233, 30, 99, 0.42), inset 0 2px 3px rgba(255,255,255,0.45);
-      display: flex; align-items: center; justify-content: center; gap: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
       transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
     .generate-btn:hover { filter: brightness(1.05); }
@@ -264,23 +410,46 @@
 
     /* Карточка сима / питомца */
     .sim-profile {
-      background: var(--surface); border-radius: 22px; padding: 13px;
-      box-shadow: var(--shadow-item); display: grid; grid-template-columns: 84px 1fr;
-      gap: 11px; align-items: center; margin-bottom: 10px;
-      border: 1px solid var(--border-soft); transition: background 0.3s ease;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 13px;
+      box-shadow: var(--shadow-item);
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      gap: 11px;
+      align-items: center;
+      border: 1px solid var(--border-soft);
+      transition: background 0.3s ease;
     }
 
     .avatar-box {
-      width: 84px; height: 84px; border-radius: 20px; overflow: hidden;
+      width: 84px; height: 84px;
+      border-radius: 20px;
+      overflow: hidden;
       box-shadow: inset 0 0 0 2px rgba(255,255,255,0.8), 0 4px 10px rgba(0,0,0,0.12);
-      display: flex; align-items: center; justify-content: center; background: #dff9fb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #dff9fb;
     }
 
-    .profile-info { display: flex; flex-direction: column; gap: 4px; text-align: left; min-width: 0; }
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      min-width: 0;
+    }
 
     .info-row {
-      font-size: 0.76rem; font-weight: 700; color: var(--text);
-      display: flex; align-items: center; gap: 4px; line-height: 1.22; flex-wrap: wrap;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      line-height: 1.22;
+      flex-wrap: wrap;
     }
 
     .info-label { color: var(--muted); font-weight: 800; flex-shrink: 0; }
@@ -288,96 +457,227 @@
     .traits-wrap { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 
     .trait-tag {
-      background: var(--trait-bg); color: var(--trait-text);
-      font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: var(--trait-bg);
+      color: var(--trait-text);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
     }
 
     .story-box {
-      background: var(--surface); border: 1px solid var(--border-soft);
-      border-radius: 18px; padding: 11px 13px; margin-bottom: 12px;
-      font-size: 0.81rem; font-weight: 700; color: var(--text);
-      display: flex; gap: 8px; align-items: flex-start;
-      box-shadow: var(--shadow-item); line-height: 1.35; text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 11px 13px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      box-shadow: var(--shadow-item);
+      line-height: 1.35;
+      text-align: left;
     }
     .story-icon { font-size: 1rem; flex-shrink: 0; }
 
     /* Семья */
-    .family-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .family-list { display: flex; flex-direction: column; gap: 8px; }
 
     .member-card {
-      background: var(--surface); border: 1px solid var(--border-soft);
-      border-radius: 18px; padding: 10px 12px;
-      display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center;
-      box-shadow: var(--shadow-item); text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 10px;
+      align-items: center;
+      box-shadow: var(--shadow-item);
+      text-align: left;
     }
 
     .member-avatar {
-      width: 52px; height: 52px; border-radius: 14px; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .member-avatar svg { width: 52px; height: 52px; display: block; }
 
     .member-info { min-width: 0; }
 
     .member-name {
-      font-family: 'Fredoka', sans-serif; font-size: 1.02rem; color: var(--text);
-      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; line-height: 1.2;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.02rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      line-height: 1.2;
     }
 
     .occult-badge {
-      background: var(--trait-bg); color: var(--trait-text);
-      font-family: 'Nunito', sans-serif; font-size: 0.66rem; font-weight: 800;
-      padding: 2px 6px; border-radius: 999px; white-space: nowrap;
+      background: var(--trait-bg);
+      color: var(--trait-text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
-    .member-sub { font-size: 0.75rem; font-weight: 800; color: var(--muted); margin-top: 2px; }
+    .member-sub {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-top: 2px;
+    }
 
     /* Кнопки действий */
-    .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
     .actions.single { grid-template-columns: 1fr; }
 
     .action-btn {
-      border: 1px solid var(--border-soft); background: var(--surface); color: var(--text);
-      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.82rem;
-      padding: 10px 8px; border-radius: 15px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      box-shadow: var(--shadow-item); transition: all 0.15s ease;
+      border: 1px solid var(--border-soft);
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 10px 8px;
+      border-radius: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow-item);
+      transition: all 0.15s ease;
     }
     .action-btn:hover { transform: translateY(-2px); }
     .action-btn.fav-active { background: #fff0f6; color: var(--pink-dark); }
     body.dark .action-btn.fav-active { background: rgba(233, 30, 99, 0.24); color: #ff80ab; }
 
     /* Избранное */
-    .fav-box { border-top: 1px dashed var(--dash); padding-top: 10px; text-align: left; }
-
-    .fav-head {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 7px; font-size: 0.8rem; font-weight: 800; color: var(--muted);
+    .fav-box {
+      border-top: 1px dashed var(--dash);
+      padding-top: 10px;
+      text-align: left;
     }
 
-    .clear-btn { background: none; border: none; color: var(--pink); font-weight: 800; font-size: 0.75rem; cursor: pointer; }
+    .fav-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
 
-    .fav-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 95px; overflow-y: auto; }
+    .clear-btn {
+      background: none;
+      border: none;
+      color: var(--pink);
+      font-weight: 800;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .fav-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 95px;
+      overflow-y: auto;
+    }
 
     .fav-chip {
-      background: var(--chip-bg); color: var(--chip-text); border: none;
-      padding: 5px 10px; border-radius: 999px; font-family: 'Nunito', sans-serif;
-      font-size: 0.78rem; font-weight: 800; cursor: pointer; transition: transform 0.12s;
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      border: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s;
     }
     .fav-chip:hover { transform: scale(1.04); }
 
     .empty-msg { font-size: 0.78rem; color: var(--muted); font-style: italic; }
 
     .toast {
-      position: fixed; bottom: 18px; left: 50%;
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
       transform: translateX(-50%) translateY(70px);
-      background: #1e2749; color: #fff; padding: 9px 18px; border-radius: 999px;
-      font-weight: 800; font-size: 0.84rem; box-shadow: 0 8px 22px rgba(0,0,0,0.35);
-      opacity: 0; transition: all 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      z-index: 99; pointer-events: none; border: 1px solid rgba(255,255,255,0.15);
-      max-width: 90vw; text-align: center;
+      background: #1e2749;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+      opacity: 0;
+      transition: all 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 99;
+      pointer-events: none;
+      border: 1px solid rgba(255,255,255,0.15);
+      max-width: 90vw;
+      text-align: center;
     }
-    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Планшет */
+    @media (min-width: 600px) {
+      body { padding: 24px 20px 48px; }
+      .app {
+        max-width: 640px;
+        padding: 22px 24px 26px;
+      }
+      h1 { font-size: 2.1rem; }
+      .sim-name { font-size: 1.9rem; }
+    }
+
+    /* ПК: две колонки */
+    @media (min-width: 900px) {
+      body { padding: 26px 24px 40px; }
+      .app {
+        max-width: 1020px;
+        padding: 22px 26px 26px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .scroll-row {
+        flex-wrap: wrap;
+        overflow: visible;
+      }
+      .fav-list { max-height: 150px; }
+      .sim-name { font-size: 2rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -401,128 +701,159 @@
       <div class="pink-ribbon" id="ribbonText">Name Generator ✨</div>
     </header>
 
-    <!-- Вкладки: Сим / Семья / Питомец -->
-    <div class="mode-tabs" id="modeRow">
-      <button class="mode-btn active" type="button" data-mode="sim">👤 Сим</button>
-      <button class="mode-btn" type="button" data-mode="family">👨‍👩‍👧 Семья</button>
-      <button class="mode-btn" type="button" data-mode="pet">🐾 Питомец</button>
+    <div class="layout">
+      <div class="layout-left">
+        <!-- Вкладки: Сим / Семья / Питомец -->
+        <div class="mode-tabs" id="modeRow">
+          <button class="mode-btn active" type="button" data-mode="sim">👤 Сим</button>
+          <button class="mode-btn" type="button" data-mode="family">👨‍👩‍👧 Семья</button>
+          <button class="mode-btn" type="button" data-mode="pet">🐾 Питомец</button>
+        </div>
+
+        <!-- Фильтры -->
+        <div class="filters">
+          <div class="scroll-row" id="categoryRow">
+            <button class="pill active" type="button" data-cat="all">Все стили</button>
+            <button class="pill" type="button" data-cat="cute">Cute & Trendy</button>
+            <button class="pill" type="button" data-cat="fantasy">Fantasy & Occult</button>
+            <button class="pill" type="button" data-cat="classic">Classic & Royal</button>
+            <button class="pill" type="button" data-cat="modern">San Myshuno</button>
+            <button class="pill" type="button" data-cat="island">Sulani Island</button>
+            <button class="pill" type="button" data-cat="country">Cottage Living</button>
+            <button class="pill" type="button" data-cat="scifi">Strangerville / Sci-Fi</button>
+            <button class="pill" type="button" data-cat="ru">Русские имена</button>
+          </div>
+
+          <div class="scroll-row" id="occultRow">
+            <button class="pill active" type="button" data-occ="any">Любой оккульт</button>
+            <button class="pill" type="button" data-occ="normal">Обычный</button>
+            <button class="pill" type="button" data-occ="vampire">🧛 Вампир</button>
+            <button class="pill" type="button" data-occ="werewolf">🐺 Оборотень</button>
+            <button class="pill" type="button" data-occ="spellcaster">🧙 Чародей</button>
+            <button class="pill" type="button" data-occ="mermaid">🧜 Русалка</button>
+            <button class="pill" type="button" data-occ="alien">👽 Пришелец</button>
+            <button class="pill" type="button" data-occ="ghost">👻 Призрак</button>
+          </div>
+
+          <div class="sub-controls" id="subControls">
+            <div class="mini-pills" id="genderRow">
+              <button class="mini-pill active" type="button" data-gender="any">Любой</button>
+              <button class="mini-pill" type="button" data-gender="f">Жен</button>
+              <button class="mini-pill" type="button" data-gender="m">Муж</button>
+              <button class="mini-pill" type="button" data-gender="u">Унисекс</button>
+            </div>
+
+            <div class="mini-pills" id="formatRow">
+              <button class="mini-pill active" type="button" data-format="full">Имя + Фамилия</button>
+              <button class="mini-pill" type="button" data-format="first">Имя</button>
+              <button class="mini-pill" type="button" data-format="last">Фамилия</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Экран генератора -->
+        <section class="screen">
+          <div class="screen-top">
+            <span id="screenTitle">Sims 4 Name Generator</span>
+            <span class="combo-badge" id="comboCount">0</span>
+          </div>
+          <div class="name-card" id="nameCard">
+            <div class="sim-name" id="simName">Willow Hart</div>
+            <div class="name-vibe" id="nameVibe">Cute & Trendy</div>
+          </div>
+          <button class="generate-btn" id="generateBtn" type="button">
+            <span>↻</span> <span id="generateLabel">Generate</span>
+          </button>
+        </section>
+      </div>
+
+      <div class="layout-right">
+        <!-- Вид: Сим -->
+        <section id="simView">
+          <section class="sim-profile">
+            <div class="avatar-box" id="avatarBox"></div>
+            <div class="profile-info">
+              <div class="info-row"><span class="info-label" id="lblOccult">Оккульт:</span> <span id="simOccult">Обычный</span></div>
+              <div class="info-row"><span class="info-label" id="lblCareer">Профессия:</span> <span id="simCareer">Бариста</span></div>
+              <div class="info-row"><span class="info-label" id="lblWorld">Мир:</span> <span id="simWorld">Willow Creek</span></div>
+              <div class="info-row"><span class="info-label" id="lblAsp">Цель:</span> <span id="simAspiration">Душа компании</span></div>
+              <div class="info-row"><span class="info-label" id="lblLot">Лот:</span> <span id="simLot">Уютный коттедж</span></div>
+              <div class="info-row"><span class="info-label" id="lblSkills">Навыки:</span> <span id="simSkills">Кулинария, Харизма</span></div>
+              <div class="traits-wrap" id="simTraits"></div>
+            </div>
+          </section>
+          <div class="story-box" style="margin-top:10px;">
+            <span class="story-icon">📖</span>
+            <span id="simStory">Переехал(а) в Willow Creek ради новой жизни.</span>
+          </div>
+        </section>
+
+        <!-- Вид: Семья -->
+        <section id="familyView" style="display:none">
+          <div class="family-list" id="familyList"></div>
+        </section>
+
+        <!-- Вид: Питомец -->
+        <section id="petView" style="display:none">
+          <section class="sim-profile">
+            <div class="avatar-box" id="petAvatar"></div>
+            <div class="profile-info">
+              <div class="info-row"><span class="info-label" id="lblPetType">Вид:</span> <span id="petType">Кошка</span></div>
+              <div class="info-row"><span class="info-label" id="lblPetBreed">Порода:</span> <span id="petBreed">Британская короткошёрстная</span></div>
+              <div class="info-row"><span class="info-label" id="lblPetAge">Возраст:</span> <span id="petAge">Взрослый</span></div>
+              <div class="info-row"><span class="info-label" id="lblPetTraits">Характер:</span></div>
+              <div class="traits-wrap" id="petTraits"></div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Кнопки действий -->
+        <div class="actions" id="actionsRow">
+          <button class="action-btn" id="copyBtn" type="button">📋 <span id="copyLabel">Копировать</span></button>
+          <button class="action-btn" id="favBtn" type="button"><span id="favIcon">🤍</span> <span id="favText">В избранное</span></button>
+          <button class="action-btn" id="rareBtn" type="button">✨ <span id="rareLabel">Редкое</span></button>
+        </div>
+
+        <!-- Избранное -->
+        <section class="fav-box">
+          <div class="fav-head">
+            <span>❤️ <span id="favHeadLabel">Избранное</span> (<span id="favCount">0</span>)</span>
+            <button class="clear-btn" id="clearFavBtn" type="button"><span id="clearLabel">Очистить</span></button>
+          </div>
+          <div class="fav-list" id="favList"></div>
+        </section>
+      </div>
     </div>
-
-    <!-- Фильтры -->
-    <div class="filters">
-      <div class="scroll-row" id="categoryRow">
-        <button class="pill active" type="button" data-cat="all">Все стили</button>
-        <button class="pill" type="button" data-cat="cute">Cute & Trendy</button>
-        <button class="pill" type="button" data-cat="fantasy">Fantasy & Occult</button>
-        <button class="pill" type="button" data-cat="classic">Classic & Royal</button>
-        <button class="pill" type="button" data-cat="modern">San Myshuno</button>
-        <button class="pill" type="button" data-cat="island">Sulani Island</button>
-        <button class="pill" type="button" data-cat="country">Cottage Living</button>
-        <button class="pill" type="button" data-cat="scifi">Strangerville / Sci-Fi</button>
-        <button class="pill" type="button" data-cat="ru">Русские имена</button>
-      </div>
-
-      <div class="scroll-row" id="occultRow">
-        <button class="pill active" type="button" data-occ="any">Любой оккульт</button>
-        <button class="pill" type="button" data-occ="normal">Обычный</button>
-        <button class="pill" type="button" data-occ="vampire">🧛 Вампир</button>
-        <button class="pill" type="button" data-occ="werewolf">🐺 Оборотень</button>
-        <button class="pill" type="button" data-occ="spellcaster">🧙 Чародей</button>
-        <button class="pill" type="button" data-occ="mermaid">🧜 Русалка</button>
-        <button class="pill" type="button" data-occ="alien">👽 Пришелец</button>
-        <button class="pill" type="button" data-occ="ghost">👻 Призрак</button>
-      </div>
-
-      <div class="sub-controls" id="subControls">
-        <div class="mini-pills" id="genderRow">
-          <button class="mini-pill active" type="button" data-gender="any">Любой</button>
-          <button class="mini-pill" type="button" data-gender="f">Жен</button>
-          <button class="mini-pill" type="button" data-gender="m">Муж</button>
-          <button class="mini-pill" type="button" data-gender="u">Унисекс</button>
-        </div>
-
-        <div class="mini-pills" id="formatRow">
-          <button class="mini-pill active" type="button" data-format="full">Имя + Фамилия</button>
-          <button class="mini-pill" type="button" data-format="first">Имя</button>
-          <button class="mini-pill" type="button" data-format="last">Фамилия</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Экран генератора -->
-    <section class="screen">
-      <div class="screen-top">
-        <span id="screenTitle">Sims 4 Name Generator</span>
-        <span class="combo-badge" id="comboCount">0</span>
-      </div>
-      <div class="name-card" id="nameCard">
-        <div class="sim-name" id="simName">Willow Hart</div>
-        <div class="name-vibe" id="nameVibe">Cute & Trendy</div>
-      </div>
-      <button class="generate-btn" id="generateBtn" type="button">
-        <span>↻</span> <span id="generateLabel">Generate</span>
-      </button>
-    </section>
-
-    <!-- Вид: Сим -->
-    <section id="simView">
-      <section class="sim-profile">
-        <div class="avatar-box" id="avatarBox"></div>
-        <div class="profile-info">
-          <div class="info-row"><span class="info-label" id="lblOccult">Оккульт:</span> <span id="simOccult">Обычный</span></div>
-          <div class="info-row"><span class="info-label" id="lblCareer">Профессия:</span> <span id="simCareer">Бариста</span></div>
-          <div class="info-row"><span class="info-label" id="lblWorld">Мир:</span> <span id="simWorld">Willow Creek</span></div>
-          <div class="info-row"><span class="info-label" id="lblAsp">Цель:</span> <span id="simAspiration">Душа компании</span></div>
-          <div class="info-row"><span class="info-label" id="lblLot">Лот:</span> <span id="simLot">Уютный коттедж</span></div>
-          <div class="info-row"><span class="info-label" id="lblSkills">Навыки:</span> <span id="simSkills">Кулинария, Харизма</span></div>
-          <div class="traits-wrap" id="simTraits"></div>
-        </div>
-      </section>
-      <div class="story-box">
-        <span class="story-icon">📖</span>
-        <span id="simStory">Переехал(а) в Willow Creek ради новой жизни.</span>
-      </div>
-    </section>
-
-    <!-- Вид: Семья -->
-    <section id="familyView" style="display:none">
-      <div class="family-list" id="familyList"></div>
-    </section>
-
-    <!-- Вид: Питомец -->
-    <section id="petView" style="display:none">
-      <section class="sim-profile">
-        <div class="avatar-box" id="petAvatar"></div>
-        <div class="profile-info">
-          <div class="info-row"><span class="info-label" id="lblPetType">Вид:</span> <span id="petType">Кошка</span></div>
-          <div class="info-row"><span class="info-label" id="lblPetBreed">Порода:</span> <span id="petBreed">Британская короткошёрстная</span></div>
-          <div class="info-row"><span class="info-label" id="lblPetAge">Возраст:</span> <span id="petAge">Взрослый</span></div>
-          <div class="info-row"><span class="info-label" id="lblPetTraits">Характер:</span></div>
-          <div class="traits-wrap" id="petTraits"></div>
-        </div>
-      </section>
-    </section>
-
-    <!-- Кнопки действий -->
-    <div class="actions" id="actionsRow">
-      <button class="action-btn" id="copyBtn" type="button">📋 <span id="copyLabel">Копировать</span></button>
-      <button class="action-btn" id="favBtn" type="button"><span id="favIcon">🤍</span> <span id="favText">В избранное</span></button>
-      <button class="action-btn" id="rareBtn" type="button">✨ <span id="rareLabel">Редкое</span></button>
-    </div>
-
-    <!-- Избранное -->
-    <section class="fav-box">
-      <div class="fav-head">
-        <span>❤️ <span id="favHeadLabel">Избранное</span> (<span id="favCount">0</span>)</span>
-        <button class="clear-btn" id="clearFavBtn" type="button"><span id="clearLabel">Очистить</span></button>
-      </div>
-      <div class="fav-list" id="favList"></div>
-    </section>
   </main>
 
   <div class="toast" id="toast">Готово!</div>
 
   <script>
+    // ===== Telegram Mini App интеграция (безопасно для браузера) =====
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    const isTelegram = !!tg;
+
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
+      } catch (e) {}
+    }
+
+    function haptic(type = "light") {
+      if (!tg) return;
+      try {
+        if (type === "success" || type === "error" || type === "warning") {
+          tg.HapticFeedback.notificationOccurred(type);
+        } else if (type === "selection") {
+          tg.HapticFeedback.selectionChanged();
+        } else {
+          tg.HapticFeedback.impactOccurred(type);
+        }
+      } catch (e) {}
+    }
+
     const safeStorage = {
       get(key, fallback) {
         try {
@@ -956,6 +1287,8 @@
       ru: { bg1: "#e0e7ff", bg2: "#fae8ff", hair: ["#d4a373", "#3b2a26", "#eab308"], skin: ["#ffe5d0", "#f5cba7"] }
     };
 
+    const storedDark = safeStorage.get("sims4_dark", null);
+
     let state = {
       category: "all",
       gender: "any",
@@ -963,12 +1296,20 @@
       occult: "any",
       mode: "sim",
       lang: safeStorage.get("sims4_lang", "ru"),
-      dark: safeStorage.get("sims4_dark", false),
+      dark: storedDark === null ? false : storedDark,
       current: null,
       household: null,
       pet: null
     };
     if (!UI[state.lang]) state.lang = "ru";
+
+    // Синхронизация темы с Telegram, если пользователь ещё не выбирал вручную
+    if (storedDark === null && isTelegram) {
+      try {
+        if (tg.colorScheme === "dark") state.dark = true;
+      } catch (e) {}
+    }
+
     let favorites = safeStorage.get("sims4_favs_v2", []);
 
     const simNameEl = document.getElementById("simName");
@@ -1563,11 +1904,18 @@
     function applyTheme() {
       document.body.classList.toggle("dark", state.dark);
       themeBtn.textContent = state.dark ? "☀️" : "🌙";
+      // Сообщаем Telegram цвет фона (если поддерживается)
+      if (tg && typeof tg.setBackgroundColor === "function") {
+        try { tg.setBackgroundColor(state.dark ? "#0b1026" : "#56ccf2"); } catch (e) {}
+      }
     }
 
     // ==== Обработчики ====
     document.querySelectorAll("#modeRow .mode-btn").forEach(btn => {
-      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+      btn.addEventListener("click", () => {
+        haptic("selection");
+        setMode(btn.dataset.mode);
+      });
     });
 
     document.querySelectorAll("#categoryRow .pill").forEach(btn => {
@@ -1626,14 +1974,19 @@
     });
 
     themeBtn.addEventListener("click", () => {
+      haptic("selection");
       state.dark = !state.dark;
       safeStorage.set("sims4_dark", state.dark);
       applyTheme();
     });
 
-    generateBtn.addEventListener("click", () => generateCurrent(false));
+    generateBtn.addEventListener("click", () => {
+      haptic("medium");
+      generateCurrent(false);
+    });
 
     rareBtn.addEventListener("click", () => {
+      haptic("success");
       generateCurrent(true);
       showToast(t().toasts.rare);
     });
@@ -1658,6 +2011,7 @@
           document.execCommand("copy");
           document.body.removeChild(ta);
         }
+        haptic("success");
         if (isFamily) showToast(t().toasts.copiedFamily);
         else showToast(t().toasts.copied + text);
       } catch (e) {
@@ -1677,6 +2031,7 @@
         favorites = favorites.slice(0, 30);
         showToast(t().toasts.favAdd);
       }
+      haptic("success");
       safeStorage.set("sims4_favs_v2", favorites);
       renderFavorites();
       updateFavButton();
@@ -1689,6 +2044,18 @@
       updateFavButton();
       showToast(t().toasts.cleared);
     });
+
+    // Реакция на смену темы Telegram (если пользователь не фиксировал вручную)
+    if (tg && typeof tg.onEvent === "function") {
+      try {
+        tg.onEvent("themeChanged", () => {
+          if (safeStorage.get("sims4_dark", null) === null) {
+            state.dark = tg.colorScheme === "dark";
+            applyTheme();
+          }
+        });
+      } catch (e) {}
+    }
 
     // ==== Инициализация ====
     document.querySelectorAll("#langRow .seg-btn").forEach(b => {
