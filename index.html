@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>The Sims 4 Name Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --plumbob: #4cd137;
+      --pink: #ff3e80;
+      --pink-dark: #c2185b;
+      --purple: #6c5ce7;
+      --blue: #00a8ff;
+      --text: #1e2749;
+      --muted: #5a6488;
+      --card: rgba(255, 255, 255, 0.92);
+      --surface: #ffffff;
+      --pill-bg: rgba(255, 255, 255, 0.8);
+      --pill-text: #465075;
+      --chip-bg: #eef2ff;
+      --chip-text: #1e2749;
+      --trait-bg: #eef2ff;
+      --trait-text: #4a3aff;
+      --border-soft: rgba(30, 39, 73, 0.08);
+      --dash: rgba(30, 39, 73, 0.15);
+      --shadow-app: 0 22px 55px rgba(25, 32, 72, 0.3);
+      --shadow-item: 0 8px 20px rgba(30, 39, 73, 0.09);
+      --bg-gradient: linear-gradient(150deg, #56ccf2 0%, #7f7fd5 48%, #f8a5c2 100%);
+    }
+
+    body.dark {
+      --text: #eef2ff;
+      --muted: #a5b4fc;
+      --card: rgba(18, 24, 48, 0.92);
+      --surface: #1e2748;
+      --pill-bg: rgba(255, 255, 255, 0.08);
+      --pill-text: #cbd5e1;
+      --chip-bg: rgba(255, 255, 255, 0.1);
+      --chip-text: #eef2ff;
+      --trait-bg: rgba(108, 92, 231, 0.28);
+      --trait-text: #c4b5fd;
+      --border-soft: rgba(255, 255, 255, 0.1);
+      --dash: rgba(255, 255, 255, 0.15);
+      --shadow-app: 0 22px 55px rgba(0, 0, 0, 0.55);
+      --shadow-item: 0 8px 20px rgba(0, 0, 0, 0.35);
+      --bg-gradient: linear-gradient(150deg, #0b1026 0%, #1b1442 50%, #3b1047 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px 12px 36px;
+      color: var(--text);
+      overflow-x: hidden;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .bg-plumbob {
+      position: fixed;
+      width: 54px; height: 54px;
+      background: linear-gradient(135deg, #d4fc79, #4cd137 55%, #00a8ff);
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      opacity: 0.24; pointer-events: none; z-index: 0;
+      animation: floatPlumbob 9s ease-in-out infinite;
+    }
+    .bg-plumbob.b1 { top: 6%; left: 5%; }
+    .bg-plumbob.b2 { top: 18%; right: 6%; width: 38px; height: 38px; animation-delay: 2.5s; }
+    .bg-plumbob.b3 { bottom: 10%; left: 8%; width: 68px; height: 68px; animation-delay: 4s; }
+
+    @keyframes floatPlumbob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-24px) rotate(14deg); }
+    }
+
+    .app {
+      width: 100%; max-width: 480px;
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 30px;
+      padding: 18px 18px 22px;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      box-shadow: var(--shadow-app);
+      position: relative; z-index: 2;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+    body.dark .app { border-color: rgba(255, 255, 255, 0.12); }
+
+    .top-controls { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 4px; }
+
+    .seg-group {
+      display: inline-flex; background: var(--pill-bg); padding: 3px; border-radius: 999px;
+      border: 1px solid var(--border-soft); gap: 2px;
+    }
+
+    .seg-btn {
+      border: none; background: transparent; color: var(--pill-text);
+      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.74rem;
+      padding: 4px 9px; border-radius: 999px; cursor: pointer; transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, #6c5ce7, #00a8ff); color: #fff;
+      box-shadow: 0 2px 6px rgba(0, 168, 255, 0.35);
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border-soft); background: var(--pill-bg); color: var(--text);
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 0.95rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .theme-btn:hover { transform: scale(1.08); }
+
+    .header { text-align: center; margin-bottom: 10px; }
+
+    .brand-line {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 0.92rem;
+      letter-spacing: 0.6px; color: #1b7e3c; background: rgba(76, 209, 55, 0.14);
+      padding: 4px 12px; border-radius: 999px;
+    }
+    body.dark .brand-line { color: #86efac; background: rgba(76, 209, 55, 0.18); }
+
+    .plumbob {
+      width: 16px; height: 16px;
+      background: linear-gradient(135deg, #d4fc79, #4cd137, #00a8ff);
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      filter: drop-shadow(0 0 5px #4cd137);
+    }
+
+    h1 { font-family: 'Fredoka', sans-serif; font-size: 1.9rem; line-height: 1.05; margin-top: 4px; color: var(--text); }
+
+    .pink-ribbon {
+      display: inline-block; margin-top: 5px;
+      background: linear-gradient(90deg, #ff3e80, #ff6b9d); color: #fff;
+      font-family: 'Fredoka', sans-serif; font-size: 0.92rem;
+      padding: 5px 18px; border-radius: 999px;
+      box-shadow: 0 5px 14px rgba(255, 62, 128, 0.38);
+      transform: rotate(-1.2deg);
+    }
+
+    /* Вкладки режимов */
+    .mode-tabs {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;
+      background: var(--pill-bg); border: 1px solid var(--border-soft);
+      padding: 4px; border-radius: 16px; margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      border: none; background: transparent; color: var(--pill-text);
+      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.8rem;
+      padding: 8px 6px; border-radius: 12px; cursor: pointer; transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #6c5ce7, #00a8ff); color: #fff;
+      box-shadow: 0 4px 12px rgba(0,168,255,0.35);
+    }
+
+    .filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+
+    .scroll-row { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
+    .scroll-row::-webkit-scrollbar { display: none; }
+
+    .pill {
+      border: 1px solid var(--border-soft); background: var(--pill-bg); color: var(--pill-text);
+      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.78rem;
+      padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      transition: all 0.16s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .pill:hover { transform: translateY(-1px); }
+    .pill.active {
+      background: linear-gradient(135deg, #6c5ce7, #00a8ff); color: #fff; border-color: transparent;
+      box-shadow: 0 4px 12px rgba(0, 168, 255, 0.38);
+    }
+
+    .sub-controls {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.78rem; font-weight: 800; color: var(--muted); padding: 0 2px; flex-wrap: wrap;
+    }
+
+    .mini-pills {
+      display: inline-flex; background: rgba(120, 130, 170, 0.14);
+      padding: 3px; border-radius: 999px; gap: 2px;
+    }
+
+    .mini-pill {
+      border: none; background: transparent; color: var(--pill-text);
+      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.72rem;
+      padding: 4px 9px; border-radius: 999px; cursor: pointer; transition: all 0.15s;
+    }
+    .mini-pill.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.14); }
+
+    /* Экран генератора */
+    .screen {
+      background: linear-gradient(180deg, #1b8fb8 0%, #59c6e6 52%, #9be15d 100%);
+      border-radius: 24px; padding: 16px 14px 16px; border: 4px solid #fff;
+      box-shadow: inset 0 4px 12px rgba(0,0,0,0.18), 0 10px 24px rgba(0, 130, 200, 0.25);
+      position: relative; overflow: hidden; margin-bottom: 12px;
+    }
+    body.dark .screen {
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 4px 12px rgba(0,0,0,0.3), 0 10px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .screen-top {
+      display: flex; justify-content: space-between; align-items: center;
+      color: #fff; font-size: 0.78rem; font-weight: 800;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.35); margin-bottom: 10px; gap: 8px;
+    }
+
+    .combo-badge {
+      background: rgba(0,0,0,0.24); padding: 2px 8px; border-radius: 999px;
+      font-size: 0.7rem; white-space: nowrap;
+    }
+
+    .name-card {
+      background: var(--surface); border-radius: 18px; padding: 14px 14px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.16); text-align: center;
+      margin-bottom: 12px; position: relative; transition: transform 0.2s ease, background 0.3s ease;
+    }
+    .name-card.pop { animation: popCard 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+    @keyframes popCard {
+      0% { transform: scale(0.92); opacity: 0.65; }
+      55% { transform: scale(1.03); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .sim-name {
+      font-family: 'Fredoka', sans-serif; font-size: 1.66rem; font-weight: 700;
+      color: var(--text); line-height: 1.15; word-break: break-word;
+    }
+
+    .name-vibe {
+      margin-top: 5px; font-size: 0.74rem; font-weight: 800; color: #7c66dc;
+      text-transform: uppercase; letter-spacing: 0.4px; word-break: break-word;
+    }
+    body.dark .name-vibe { color: #a78bfa; }
+
+    .generate-btn {
+      width: 100%; border: none;
+      background: linear-gradient(180deg, #ff5ca8 0%, #e91e63 52%, #ad1457 100%);
+      color: #fff; font-family: 'Fredoka', sans-serif; font-size: 1.16rem; font-weight: 700;
+      padding: 14px 18px; border-radius: 999px; cursor: pointer;
+      box-shadow: 0 5px 0 #7b0c45, 0 9px 18px rgba(233, 30, 99, 0.42), inset 0 2px 3px rgba(255,255,255,0.45);
+      display: flex; align-items: center; justify-content: center; gap: 9px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .generate-btn:hover { filter: brightness(1.05); }
+    .generate-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #7b0c45, 0 4px 10px rgba(233, 30, 99, 0.4);
+    }
+
+    /* Карточка сима / питомца */
+    .sim-profile {
+      background: var(--surface); border-radius: 22px; padding: 13px;
+      box-shadow: var(--shadow-item); display: grid; grid-template-columns: 84px 1fr;
+      gap: 11px; align-items: center; margin-bottom: 10px;
+      border: 1px solid var(--border-soft); transition: background 0.3s ease;
+    }
+
+    .avatar-box {
+      width: 84px; height: 84px; border-radius: 20px; overflow: hidden;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.8), 0 4px 10px rgba(0,0,0,0.12);
+      display: flex; align-items: center; justify-content: center; background: #dff9fb;
+    }
+
+    .profile-info { display: flex; flex-direction: column; gap: 4px; text-align: left; min-width: 0; }
+
+    .info-row {
+      font-size: 0.76rem; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; gap: 4px; line-height: 1.22; flex-wrap: wrap;
+    }
+
+    .info-label { color: var(--muted); font-weight: 800; flex-shrink: 0; }
+
+    .traits-wrap { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+
+    .trait-tag {
+      background: var(--trait-bg); color: var(--trait-text);
+      font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    }
+
+    .story-box {
+      background: var(--surface); border: 1px solid var(--border-soft);
+      border-radius: 18px; padding: 11px 13px; margin-bottom: 12px;
+      font-size: 0.81rem; font-weight: 700; color: var(--text);
+      display: flex; gap: 8px; align-items: flex-start;
+      box-shadow: var(--shadow-item); line-height: 1.35; text-align: left;
+    }
+    .story-icon { font-size: 1rem; flex-shrink: 0; }
+
+    /* Семья */
+    .family-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+
+    .member-card {
+      background: var(--surface); border: 1px solid var(--border-soft);
+      border-radius: 18px; padding: 10px 12px;
+      display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center;
+      box-shadow: var(--shadow-item); text-align: left;
+    }
+
+    .member-avatar {
+      width: 52px; height: 52px; border-radius: 14px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .member-avatar svg { width: 52px; height: 52px; display: block; }
+
+    .member-info { min-width: 0; }
+
+    .member-name {
+      font-family: 'Fredoka', sans-serif; font-size: 1.02rem; color: var(--text);
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; line-height: 1.2;
+    }
+
+    .occult-badge {
+      background: var(--trait-bg); color: var(--trait-text);
+      font-family: 'Nunito', sans-serif; font-size: 0.66rem; font-weight: 800;
+      padding: 2px 6px; border-radius: 999px; white-space: nowrap;
+    }
+
+    .member-sub { font-size: 0.75rem; font-weight: 800; color: var(--muted); margin-top: 2px; }
+
+    /* Кнопки действий */
+    .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .actions.single { grid-template-columns: 1fr; }
+
+    .action-btn {
+      border: 1px solid var(--border-soft); background: var(--surface); color: var(--text);
+      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.82rem;
+      padding: 10px 8px; border-radius: 15px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: var(--shadow-item); transition: all 0.15s ease;
+    }
+    .action-btn:hover { transform: translateY(-2px); }
+    .action-btn.fav-active { background: #fff0f6; color: var(--pink-dark); }
+    body.dark .action-btn.fav-active { background: rgba(233, 30, 99, 0.24); color: #ff80ab; }
+
+    /* Избранное */
+    .fav-box { border-top: 1px dashed var(--dash); padding-top: 10px; text-align: left; }
+
+    .fav-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 7px; font-size: 0.8rem; font-weight: 800; color: var(--muted);
+    }
+
+    .clear-btn { background: none; border: none; color: var(--pink); font-weight: 800; font-size: 0.75rem; cursor: pointer; }
+
+    .fav-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 95px; overflow-y: auto; }
+
+    .fav-chip {
+      background: var(--chip-bg); color: var(--chip-text); border: none;
+      padding: 5px 10px; border-radius: 999px; font-family: 'Nunito', sans-serif;
+      font-size: 0.78rem; font-weight: 800; cursor: pointer; transition: transform 0.12s;
+    }
+    .fav-chip:hover { transform: scale(1.04); }
+
+    .empty-msg { font-size: 0.78rem; color: var(--muted); font-style: italic; }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%;
+      transform: translateX(-50%) translateY(70px);
+      background: #1e2749; color: #fff; padding: 9px 18px; border-radius: 999px;
+      font-weight: 800; font-size: 0.84rem; box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+      opacity: 0; transition: all 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 99; pointer-events: none; border: 1px solid rgba(255,255,255,0.15);
+      max-width: 90vw; text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-plumbob b1"></div>
+  <div class="bg-plumbob b2"></div>
+  <div class="bg-plumbob b3"></div>
+
+  <main class="app">
+    <div class="top-controls">
+      <div class="seg-group" id="langRow">
+        <button class="seg-btn active" type="button" data-lang="ru">RU</button>
+        <button class="seg-btn" type="button" data-lang="en">EN</button>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" title="Theme">🌙</button>
+    </div>
+
+    <header class="header">
+      <div class="brand-line"><span class="plumbob"></span> The Sims 4</div>
+      <h1>Sims 4</h1>
+      <div class="pink-ribbon" id="ribbonText">Name Generator ✨</div>
+    </header>
+
+    <!-- Вкладки: Сим / Семья / Питомец -->
+    <div class="mode-tabs" id="modeRow">
+      <button class="mode-btn active" type="button" data-mode="sim">👤 Сим</button>
+      <button class="mode-btn" type="button" data-mode="family">👨‍👩‍👧 Семья</button>
+      <button class="mode-btn" type="button" data-mode="pet">🐾 Питомец</button>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="filters">
+      <div class="scroll-row" id="categoryRow">
+        <button class="pill active" type="button" data-cat="all">Все стили</button>
+        <button class="pill" type="button" data-cat="cute">Cute & Trendy</button>
+        <button class="pill" type="button" data-cat="fantasy">Fantasy & Occult</button>
+        <button class="pill" type="button" data-cat="classic">Classic & Royal</button>
+        <button class="pill" type="button" data-cat="modern">San Myshuno</button>
+        <button class="pill" type="button" data-cat="island">Sulani Island</button>
+        <button class="pill" type="button" data-cat="country">Cottage Living</button>
+        <button class="pill" type="button" data-cat="scifi">Strangerville / Sci-Fi</button>
+        <button class="pill" type="button" data-cat="ru">Русские имена</button>
+      </div>
+
+      <div class="scroll-row" id="occultRow">
+        <button class="pill active" type="button" data-occ="any">Любой оккульт</button>
+        <button class="pill" type="button" data-occ="normal">Обычный</button>
+        <button class="pill" type="button" data-occ="vampire">🧛 Вампир</button>
+        <button class="pill" type="button" data-occ="werewolf">🐺 Оборотень</button>
+        <button class="pill" type="button" data-occ="spellcaster">🧙 Чародей</button>
+        <button class="pill" type="button" data-occ="mermaid">🧜 Русалка</button>
+        <button class="pill" type="button" data-occ="alien">👽 Пришелец</button>
+        <button class="pill" type="button" data-occ="ghost">👻 Призрак</button>
+      </div>
+
+      <div class="sub-controls" id="subControls">
+        <div class="mini-pills" id="genderRow">
+          <button class="mini-pill active" type="button" data-gender="any">Любой</button>
+          <button class="mini-pill" type="button" data-gender="f">Жен</button>
+          <button class="mini-pill" type="button" data-gender="m">Муж</button>
+          <button class="mini-pill" type="button" data-gender="u">Унисекс</button>
+        </div>
+
+        <div class="mini-pills" id="formatRow">
+          <button class="mini-pill active" type="button" data-format="full">Имя + Фамилия</button>
+          <button class="mini-pill" type="button" data-format="first">Имя</button>
+          <button class="mini-pill" type="button" data-format="last">Фамилия</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Экран генератора -->
+    <section class="screen">
+      <div class="screen-top">
+        <span id="screenTitle">Sims 4 Name Generator</span>
+        <span class="combo-badge" id="comboCount">0</span>
+      </div>
+      <div class="name-card" id="nameCard">
+        <div class="sim-name" id="simName">Willow Hart</div>
+        <div class="name-vibe" id="nameVibe">Cute & Trendy</div>
+      </div>
+      <button class="generate-btn" id="generateBtn" type="button">
+        <span>↻</span> <span id="generateLabel">Generate</span>
+      </button>
+    </section>
+
+    <!-- Вид: Сим -->
+    <section id="simView">
+      <section class="sim-profile">
+        <div class="avatar-box" id="avatarBox"></div>
+        <div class="profile-info">
+          <div class="info-row"><span class="info-label" id="lblOccult">Оккульт:</span> <span id="simOccult">Обычный</span></div>
+          <div class="info-row"><span class="info-label" id="lblCareer">Профессия:</span> <span id="simCareer">Бариста</span></div>
+          <div class="info-row"><span class="info-label" id="lblWorld">Мир:</span> <span id="simWorld">Willow Creek</span></div>
+          <div class="info-row"><span class="info-label" id="lblAsp">Цель:</span> <span id="simAspiration">Душа компании</span></div>
+          <div class="info-row"><span class="info-label" id="lblLot">Лот:</span> <span id="simLot">Уютный коттедж</span></div>
+          <div class="info-row"><span class="info-label" id="lblSkills">Навыки:</span> <span id="simSkills">Кулинария, Харизма</span></div>
+          <div class="traits-wrap" id="simTraits"></div>
+        </div>
+      </section>
+      <div class="story-box">
+        <span class="story-icon">📖</span>
+        <span id="simStory">Переехал(а) в Willow Creek ради новой жизни.</span>
+      </div>
+    </section>
+
+    <!-- Вид: Семья -->
+    <section id="familyView" style="display:none">
+      <div class="family-list" id="familyList"></div>
+    </section>
+
+    <!-- Вид: Питомец -->
+    <section id="petView" style="display:none">
+      <section class="sim-profile">
+        <div class="avatar-box" id="petAvatar"></div>
+        <div class="profile-info">
+          <div class="info-row"><span class="info-label" id="lblPetType">Вид:</span> <span id="petType">Кошка</span></div>
+          <div class="info-row"><span class="info-label" id="lblPetBreed">Порода:</span> <span id="petBreed">Британская короткошёрстная</span></div>
+          <div class="info-row"><span class="info-label" id="lblPetAge">Возраст:</span> <span id="petAge">Взрослый</span></div>
+          <div class="info-row"><span class="info-label" id="lblPetTraits">Характер:</span></div>
+          <div class="traits-wrap" id="petTraits"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Кнопки действий -->
+    <div class="actions" id="actionsRow">
+      <button class="action-btn" id="copyBtn" type="button">📋 <span id="copyLabel">Копировать</span></button>
+      <button class="action-btn" id="favBtn" type="button"><span id="favIcon">🤍</span> <span id="favText">В избранное</span></button>
+      <button class="action-btn" id="rareBtn" type="button">✨ <span id="rareLabel">Редкое</span></button>
+    </div>
+
+    <!-- Избранное -->
+    <section class="fav-box">
+      <div class="fav-head">
+        <span>❤️ <span id="favHeadLabel">Избранное</span> (<span id="favCount">0</span>)</span>
+        <button class="clear-btn" id="clearFavBtn" type="button"><span id="clearLabel">Очистить</span></button>
+      </div>
+      <div class="fav-list" id="favList"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Готово!</div>
+
+  <script>
+    const safeStorage = {
+      get(key, fallback) {
+        try {
+          const v = window.localStorage.getItem(key);
+          return v ? JSON.parse(v) : fallback;
+        } catch (e) { return fallback; }
+      },
+      set(key, value) {
+        try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+      }
+    };
+
+    const UI = {
+      ru: {
+        ribbon: "Name Generator ✨",
+        screenTitleSim: "Sims 4 Name Generator",
+        screenTitleFamily: "Генератор домохозяйства",
+        screenTitlePet: "Генератор кличек питомцев",
+        generate: "Generate",
+        copy: "Копировать",
+        rare: "Редкое",
+        fav: "В избранное",
+        favActive: "В избранном",
+        favHead: "Избранное",
+        clear: "Очистить",
+        emptyFav: "Пока пусто — нажми «В избранное»!",
+        combo: "комб.",
+        comboFamily: "2–4 сима + питомец",
+        lblWorld: "Мир:",
+        lblAsp: "Цель:",
+        lblLot: "Лот:",
+        lblOccult: "Оккульт:",
+        lblCareer: "Профессия:",
+        lblSkills: "Навыки:",
+        lblPetType: "Вид:",
+        lblPetBreed: "Порода:",
+        lblPetAge: "Возраст:",
+        lblPetTraits: "Характер:",
+        petBadge: "Питомец",
+        modes: { sim: "👤 Сим", family: "👨‍👩‍👧 Семья", pet: "🐾 Питомец" },
+        occults: {
+          any: "Любой оккульт", normal: "Обычный", vampire: "🧛 Вампир", werewolf: "🐺 Оборотень",
+          spellcaster: "🧙 Чародей", mermaid: "🧜 Русалка", alien: "👽 Пришелец", ghost: "👻 Призрак"
+        },
+        genders: { any: "Любой", f: "Жен", m: "Муж", u: "Унисекс" },
+        formats: { full: "Имя + Фамилия", first: "Имя", last: "Фамилия" },
+        cats: {
+          all: "Все стили", cute: "Cute & Trendy", fantasy: "Фэнтези и мистика",
+          classic: "Классика и знать", modern: "Сан-Мишуно", island: "Остров Сулани",
+          country: "Сельская жизнь", scifi: "Стрэйнджервилл / Sci-Fi", ru: "Русские имена"
+        },
+        roles: { adult: "Взрослый", partner: "Партнёр", teen: "Подросток", child: "Ребёнок", elder: "Пожилой" },
+        simsWord: (n) => (n === 1 ? "сим" : (n >= 2 && n <= 4 ? "сима" : "симов")),
+        toasts: {
+          copied: "Скопировано: ",
+          copiedFamily: "Домохозяйство скопировано",
+          favAdd: "Добавлено в избранное ❤️",
+          favRem: "Удалено из избранного",
+          cleared: "Избранное очищено",
+          rare: "Сгенерировано редкое имя ✨"
+        }
+      },
+      en: {
+        ribbon: "Name Generator ✨",
+        screenTitleSim: "Sims 4 Name Generator",
+        screenTitleFamily: "Household Generator",
+        screenTitlePet: "Pet Name Generator",
+        generate: "Generate",
+        copy: "Copy",
+        rare: "Rare",
+        fav: "Favorite",
+        favActive: "Favorited",
+        favHead: "Favorites",
+        clear: "Clear",
+        emptyFav: "Empty — tap 'Favorite' to save!",
+        combo: "combos",
+        comboFamily: "2–4 Sims + pet",
+        lblWorld: "World:",
+        lblAsp: "Goal:",
+        lblLot: "Lot:",
+        lblOccult: "Occult:",
+        lblCareer: "Career:",
+        lblSkills: "Skills:",
+        lblPetType: "Type:",
+        lblPetBreed: "Breed:",
+        lblPetAge: "Age:",
+        lblPetTraits: "Traits:",
+        petBadge: "Pet",
+        modes: { sim: "👤 Sim", family: "👨‍👩‍👧 Family", pet: "🐾 Pet" },
+        occults: {
+          any: "Any occult", normal: "Regular", vampire: "🧛 Vampire", werewolf: "🐺 Werewolf",
+          spellcaster: "🧙 Spellcaster", mermaid: "🧜 Mermaid", alien: "👽 Alien", ghost: "👻 Ghost"
+        },
+        genders: { any: "Any", f: "Female", m: "Male", u: "Unisex" },
+        formats: { full: "First + Last", first: "First", last: "Last" },
+        cats: {
+          all: "All Styles", cute: "Cute & Trendy", fantasy: "Fantasy & Occult",
+          classic: "Classic & Royal", modern: "San Myshuno", island: "Sulani Island",
+          country: "Cottage Living", scifi: "Strangerville / Sci-Fi", ru: "Russian Names"
+        },
+        roles: { adult: "Adult", partner: "Partner", teen: "Teen", child: "Child", elder: "Elder" },
+        simsWord: (n) => (n === 1 ? "Sim" : "Sims"),
+        toasts: {
+          copied: "Copied: ",
+          copiedFamily: "Household copied",
+          favAdd: "Added to favorites ❤️",
+          favRem: "Removed from favorites",
+          cleared: "Favorites cleared",
+          rare: "Generated a rare name ✨"
+        }
+      }
+    };
+
+    function translit(str) {
+      const map = {
+        а:'a', б:'b', в:'v', г:'g', д:'d', е:'e', ё:'yo', ж:'zh', з:'z',
+        и:'i', й:'y', к:'k', л:'l', м:'m', н:'n', о:'o', п:'p', р:'r',
+        с:'s', т:'t', у:'u', ф:'f', х:'kh', ц:'ts', ч:'ch', ш:'sh',
+        щ:'shch', ъ:'', ы:'y', ь:'', э:'e', ю:'yu', я:'ya'
+      };
+      return str.split('').map(ch => {
+        const low = ch.toLowerCase();
+        if (map[low] !== undefined) {
+          const tr = map[low];
+          return ch === low ? tr : tr.charAt(0).toUpperCase() + tr.slice(1);
+        }
+        return ch;
+      }).join('');
+    }
+
+    const DB = {
+      cute: {
+        label: { ru: "Cute & Trendy", en: "Cute & Trendy" },
+        world: { ru: ["Willow Creek", "Галерея Глиммербрук", "Ньюкрест"], en: ["Willow Creek", "Glimmerbrook", "Newcrest"] },
+        aspiration: { ru: ["Душа компании", "Лучший друг человечества", "Любитель природы", "Романтический исследователь"], en: ["Life of the Party", "Friend of the World", "Nature Lover", "Romantic Explorer"] },
+        first: {
+          f: ["Willow", "Luna", "Aria", "Hazel", "Ivy", "Daisy", "Chloe", "Ruby", "Stella", "Poppy", "Maya", "Rosie", "Bella", "Elowen", "Sienna", "Bonnie", "Clara", "Lily", "Maisie", "Nora", "Skylar", "Tessa", "Zoe", "Aurora", "Layla", "Mila", "Ella", "Freya"],
+          m: ["Milo", "Finn", "Leo", "Theo", "Noah", "Liam", "Kai", "Ezra", "Ollie", "Jude", "Arlo", "Lucas", "Ethan", "Caleb", "Hugo", "Mason", "Owen", "Levi", "Miles", "Felix", "Jasper", "Silas", "Wyatt", "Asher", "Beckett", "Dylan", "Cole", "Ronan"],
+          u: ["Eden", "Riley", "Avery", "Quinn", "Rowan", "Sage", "Wren", "Sky", "Charlie", "River", "Phoenix", "Dakota"]
+        },
+        last: ["Hart", "Bloom", "Vale", "Reed", "Meadow", "Brooks", "Lark", "Parker", "Brooke", "Frost", "Bell", "Holloway", "Clover", "Winters", "Honey", "Petal", "Lynn", "Foster", "Gentry", "Harlow", "Kingsley", "Monroe", "Presley"]
+      },
+      fantasy: {
+        label: { ru: "Фэнтези и мистика", en: "Fantasy & Occult" },
+        world: { ru: ["Форготн Холлоу", "Мунвуд Милл", "Глиммербрук"], en: ["Forgotten Hollow", "Moonwood Mill", "Glimmerbrook"] },
+        aspiration: { ru: ["Мастер чародейства", "Вампир-повелитель", "Вожак стаи", "Провидец / Ясновидец"], en: ["Spellcraft Master", "Vampire Overlord", "Pack Leader", "Seer / Mystic"] },
+        first: {
+          f: ["Seraphina", "Lilith", "Nyx", "Freya", "Isolde", "Morgana", "Vesper", "Lyra", "Selene", "Elowen", "Zelda", "Aurelia", "Carmilla", "Drusilla", "Evangeline", "Rowena", "Sabrina", "Thalia", "Ursula", "Yvaine", "Ophelia", "Astrid"],
+          m: ["Zephyr", "Draven", "Orion", "Cassian", "Thorne", "Alaric", "Lucian", "Soren", "Kael", "Dorian", "Fenris", "Gideon", "Malachi", "Niklaus", "Phineas", "Quentin", "Raven", "Silvanus", "Tristan", "Vladimir", "Zane", "Ambrose"],
+          u: ["Ash", "Lior", "Nyx", "Onyx", "Rune", "Solaris", "Vesper", "Mystic"]
+        },
+        last: ["Nightshade", "Moonveil", "Blackwood", "Starfall", "Hex", "Thorn", "Silvermist", "Crowley", "Shadowend", "Frostborn", "Ravenscroft", "Duskbane", "Spellman", "Valkyrie", "Bloodmoon", "Dragonheart", "Grimm", "Hollow", "Phantom", "Stormborn", "Blackthorn", "Evernight"]
+      },
+      classic: {
+        label: { ru: "Классика и знать", en: "Classic & Royal" },
+        world: { ru: ["Винденбург", "Бритчестер", "Хенфорд-он-Бэгли"], en: ["Windenburg", "Britechester", "Henford-on-Bagley"] },
+        aspiration: { ru: ["Богатство и слава", "Семейная династия", "Шеф-повар", "Литературный гений"], en: ["Fabulously Wealthy", "Big Happy Family", "Master Chef", "Bestselling Author"] },
+        first: {
+          f: ["Eleanor", "Victoria", "Beatrice", "Clara", "Audrey", "Grace", "Florence", "Penelope", "Vivienne", "Charlotte", "Elizabeth", "Margaret", "Catherine", "Josephine", "Genevieve", "Arabella", "Cordelia", "Daphne", "Evelyn", "Henrietta", "Lillian", "Matilda"],
+          m: ["Arthur", "Charles", "Henry", "Julian", "Sebastian", "Theodore", "Nathaniel", "Alexander", "William", "Edward", "Frederick", "George", "Harrison", "James", "Laurence", "Maximilian", "Oliver", "Percival", "Richard", "Samuel", "Thomas", "Winston"],
+          u: ["Ashley", "Bailey", "Cameron", "Devon", "Emerson", "Finley", "Harper", "Jordan", "Kendall", "Morgan"]
+        },
+        last: ["Sterling", "Montgomery", "Whitmore", "Chancellor", "Winslow", "Ashworth", "Huntington", "Prescott", "Kensington", "Fairchild", "Lockwood", "Sinclair", "Pembroke", "Carrington", "Vance", "Bexley", "Beaumont", "Blackwell", "Cromwell", "Davenport", "Ellington", "Fitzgerald"]
+      },
+      modern: {
+        label: { ru: "Сан-Мишуно", en: "San Myshuno" },
+        world: { ru: ["Сан-Мишуно", "Дель-Соль-Вэлли", "Эвергрин-Харбор"], en: ["San Myshuno", "Del Sol Valley", "Evergreen Harbor"] },
+        aspiration: { ru: ["Городская муза", "Кулинарный критик", "Инноватор-технарь", "Звезда экрана"], en: ["City Native", "Food Critic", "Computer Whiz", "Trendsetter"] },
+        first: {
+          f: ["Sofia", "Camila", "Valentina", "Nora", "Zoe", "Mila", "Aria", "Sienna", "Bianca", "Elena", "Jasmine", "Kira", "Lena", "Maya", "Naomi", "Priya", "Rina", "Talia", "Yuki", "Zara", "Amara", "Chloe"],
+          m: ["Mateo", "Luca", "Diego", "Rio", "Alex", "Jordan", "Leo", "Kai", "Dante", "Marco", "Nico", "Adrian", "Darius", "Elias", "Gabriel", "Hiro", "Ivan", "Kenji", "Malik", "Omar", "Rafael", "Tariq"],
+          u: ["Ari", "Blake", "Casey", "Drew", "Elliot", "Frankie", "Jules", "Logan", "Micah", "Reese", "Sasha", "Taylor"]
+        },
+        last: ["Cruz", "Rivera", "Sato", "Vega", "Castillo", "Chen", "Navarro", "Kim", "Delgado", "Park", "Morales", "Silva", "Torres", "Luna", "Marin", "Flores", "Alvarez", "Bautista", "Hernandez", "Ito", "Kwon", "Mendoza"]
+      },
+      island: {
+        label: { ru: "Остров Сулани", en: "Sulani Island" },
+        world: { ru: ["Сулани", "Тартоза"], en: ["Sulani", "Tartosa"] },
+        aspiration: { ru: ["Дитя океана", "Пляжный завсегдатай", "Рыболов-эксперт", "Творец островной кухни"], en: ["Child of the Ocean", "Beach Bum", "Angling Ace", "Master Mixologist"] },
+        first: {
+          f: ["Kehlani", "Leilani", "Nalani", "Kailani", "Moana", "Alani", "Mahina", "Kalena", "Mele", "Nohea", "Pualani", "Ulani", "Kiana", "Lani", "Malie", "Nani"],
+          m: ["Kai", "Koa", "Makoa", "Keanu", "Kanoa", "Ikaika", "Manu", "Noa", "Aukai", "Keoni", "Lono", "Maui", "Nalu", "Pika", "Tane"],
+          u: ["Aloha", "Kaimana", "Kahoku", "Makani", "Moana", "Palani"]
+        },
+        last: ["Kahale", "Kealoha", "Mahoe", "Kahananui", "Akana", "Kekoa", "Kamaka", "Palakiko", "Iona", "Makoa", "Nakoa", "Pele", "Hale", "Kaiwi", "Lono"]
+      },
+      country: {
+        label: { ru: "Сельская жизнь", en: "Cottage Living" },
+        world: { ru: ["Хенфорд-он-Бэгли", "Винденбург", "Глиммербрук"], en: ["Henford-on-Bagley", "Windenburg", "Glimmerbrook"] },
+        aspiration: { ru: ["Сельский житель", "Гурман-садовод", "Пчелиный повелитель", "Любитель животных"], en: ["Country Caretaker", "Grilled Cheese Master", "Apprentice", "Animal Lover"] },
+        first: {
+          f: ["Hazel", "Fern", "Clover", "Daisy", "Mabel", "Etta", "Winnie", "Juniper", "Sadie", "Nellie", "Opal", "Pearl", "Rosalind", "Tilly", "Birdie", "Hattie"],
+          m: ["Arthur", "Silas", "Gideon", "Milo", "Emmett", "Hank", "Levi", "Otis", "Tobias", "Walter", "Waylon", "Wyatt", "Caleb", "Jasper", "Boone"],
+          u: ["Rowan", "Sage", "Wren", "Aspen", "Linden", "Hollis"]
+        },
+        last: ["Applebee", "Baker", "Carter", "Fletcher", "Gardner", "Mason", "Miller", "Potter", "Turner", "Weaver", "Woods", "Meadows", "Pemberton", "Thistlewood", "Honeycutt", "Cloverfield"]
+      },
+      scifi: {
+        label: { ru: "Стрэйнджервилл / Sci-Fi", en: "Strangerville / Sci-Fi" },
+        world: { ru: ["Стрэйнджервилл", "Ньюкрест", "Сиксам"], en: ["Strangerville", "Newcrest", "Sixam"] },
+        aspiration: { ru: ["Странствующий учёный", "Секретный агент", "Космический рейнджер", "Техно-гений"], en: ["Nerd Brain", "Secret Agent", "Space Ranger", "Renaissance Sim"] },
+        first: {
+          f: ["Nova", "Astra", "Zara", "Vega", "Lyra", "Kira", "Xena", "Ripley", "Ellen", "Leia", "Padme", "Rey", "Zelda", "Ayla", "Bex", "Cora"],
+          m: ["Orion", "Zane", "Ryker", "Dex", "Kael", "Jax", "Nyx", "Rex", "Cass", "Dax", "Ezra", "Finn", "Kylo", "Lando", "Mace", "Obi"],
+          u: ["Nova", "Phoenix", "Raven", "Sky", "Zion", "Echo", "Neo", "Jet"]
+        },
+        last: ["Starfield", "Vega", "Nebula", "Quasar", "Orbit", "Xenon", "Cyber", "Prime", "Matrix", "Starlight", "Moonwalker", "Solaris", "Quantum", "Vector", "Zenith", "Apex"]
+      },
+      ru: {
+        label: { ru: "Русские имена", en: "Russian Names" },
+        world: { ru: ["Винденбург", "Бритчестер", "Сан-Мишуно"], en: ["Windenburg", "Britechester", "San Myshuno"] },
+        aspiration: { ru: ["Семейная династия", "Мастер-кулинар", "Музыкальный талант", "Успешный писатель"], en: ["Big Happy Family", "Master Chef", "Musical Genius", "Bestselling Author"] },
+        first: {
+          f: ["Алиса", "Анна", "Анастасия", "Варвара", "Василиса", "Вера", "Виктория", "Дарья", "Ева", "Екатерина", "Елена", "Елизавета", "Злата", "Ирина", "Кира", "Ксения", "Лада", "Мария", "Милана", "Надежда", "Наталья", "Ольга", "Полина", "София", "Таисия", "Ульяна", "Ярослава"],
+          m: ["Александр", "Алексей", "Андрей", "Артём", "Борис", "Вадим", "Валентин", "Валерий", "Василий", "Виктор", "Владимир", "Глеб", "Григорий", "Даниил", "Денис", "Дмитрий", "Егор", "Иван", "Игорь", "Илья", "Кирилл", "Константин", "Лев", "Максим", "Марк", "Матвей", "Михаил", "Никита", "Олег", "Павел", "Роман", "Сергей", "Тимофей", "Фёдор", "Ярослав"],
+          u: ["Саша", "Женя", "Валя", "Слава", "Миша", "Ника"]
+        },
+        last: ["Иванов", "Смирнов", "Кузнецов", "Попов", "Васильев", "Петров", "Соколов", "Михайлов", "Новиков", "Фёдоров", "Морозов", "Волков", "Алексеев", "Лебедев", "Семёнов", "Егоров", "Павлов", "Козлов", "Степанов", "Николаев", "Орлов", "Андреев", "Макаров", "Никитин", "Захаров", "Зайцев", "Соловьёв", "Борисов", "Яковлев", "Григорьев"]
+      }
+    };
+
+    const OCCULTS = {
+      normal: {
+        icon: "🙂", ru: "Обычный", en: "Regular", cat: null,
+        story: {
+          ru: [
+            "Переехал(а) в {world} ради новой жизни и большой мечты.",
+            "Ищет вдохновение в {world}, а по вечерам прокачивает «{skill}».",
+            "Тихий житель {world}, который грезит большими переменами."
+          ],
+          en: [
+            "Moved to {world} for a fresh start and a big dream.",
+            "Finding inspiration in {world} while leveling up {skill}.",
+            "A quiet resident of {world} with big plans ahead."
+          ]
+        }
+      },
+      vampire: {
+        icon: "🧛", ru: "Вампир", en: "Vampire", cat: "fantasy",
+        worlds: { ru: ["Форготн Холлоу", "Мунвуд Милл"], en: ["Forgotten Hollow", "Moonwood Mill"] },
+        asp: { ru: ["Вампир-повелитель", "Мастер чародейства", "Злодей-гений"], en: ["Vampire Overlord", "Spellcraft Master", "Public Enemy"] },
+        traits: { ru: ["Ночной образ жизни", "Мрачный", "Гений", "Своенравный"], en: ["Night Owl", "Gloomy", "Genius", "Free Spirit"] },
+        story: {
+          ru: [
+            "Бессмертный(ая) обитатель {world}. Скрывает жажду крови за улыбкой и светскими манерами.",
+            "Веками живёт в {world} и коллекционирует редкие ночи. Увлечение — «{skill}».",
+            "Ночная легенда {world}. Днём ведёт обычную жизнь, но помнит все свои века."
+          ],
+          en: [
+            "An immortal resident of {world} hiding bloodlust behind charm and manners.",
+            "Has lived in {world} for centuries and collects rare nights. Hobby: {skill}.",
+            "A nocturnal legend of {world} who remembers every century."
+          ]
+        }
+      },
+      werewolf: {
+        icon: "🐺", ru: "Оборотень", en: "Werewolf", cat: "fantasy",
+        worlds: { ru: ["Мунвуд Милл", "Форготн Холлоу"], en: ["Moonwood Mill", "Forgotten Hollow"] },
+        asp: { ru: ["Вожак стаи", "Любитель природы", "Дитя природы"], en: ["Pack Leader", "Nature Lover", "Child of the Ocean"] },
+        traits: { ru: ["Активный", "Верный", "Своенравный", "Любитель природы"], en: ["Active", "Loyal", "Free Spirit", "Nature Lover"] },
+        story: {
+          ru: [
+            "Разрывается между жизнью в {world} и зовом стаи по полнолуниям.",
+            "Каждое полнолуние сбегает в лес рядом с {world}. Днём увлекается «{skill}».",
+            "Верный член стаи из {world}, который пытается жить как все."
+          ],
+          en: [
+            "Torn between life in {world} and the call of the pack on full moons.",
+            "Escapes to the woods near {world} every full moon. Hobby: {skill}.",
+            "A loyal pack member from {world} trying to live a normal life."
+          ]
+        }
+      },
+      spellcaster: {
+        icon: "🧙", ru: "Чародей", en: "Spellcaster", cat: "fantasy",
+        worlds: { ru: ["Глиммербрук", "Форготн Холлоу"], en: ["Glimmerbrook", "Forgotten Hollow"] },
+        asp: { ru: ["Мастер чародейства", "Провидец / Ясновидец", "Гений"], en: ["Spellcraft Master", "Seer / Mystic", "Genius"] },
+        traits: { ru: ["Гений", "Книжный червь", "Творческий", "Мрачный"], en: ["Genius", "Bookworm", "Creative", "Gloomy"] },
+        story: {
+          ru: [
+            "Тайно практикует магию в {world}, мечтая о месте в Верховном совете.",
+            "Изучает древние фолианты по ночам в {world}. Увлечение — «{skill}».",
+            "Магическая душа {world}, скрывающая искры чар за повседневностью."
+          ],
+          en: [
+            "Secretly practices magic in {world}, dreaming of a seat on the council.",
+            "Studies ancient tomes at night in {world}. Hobby: {skill}.",
+            "A magical soul of {world} hiding sparks of spells behind daily routine."
+          ]
+        }
+      },
+      mermaid: {
+        icon: "🧜", ru: "Русалка", en: "Mermaid", cat: "island",
+        worlds: { ru: ["Сулани", "Тартоза"], en: ["Sulani", "Tartosa"] },
+        asp: { ru: ["Дитя океана", "Пляжный завсегдатай", "Рыболов-эксперт"], en: ["Child of the Ocean", "Beach Bum", "Angling Ace"] },
+        traits: { ru: ["Дитя океана", "Добрый", "Активный", "Беззаботный"], en: ["Child of the Ocean", "Good", "Active", "Carefree"] },
+        story: {
+          ru: [
+            "Родился(ась) в водах Сулани, но тянется к людям и жизни в {world}.",
+            "Поёт с волнами и коллекционирует морские истории. Любимое дело — «{skill}».",
+            "Дитя океана, которое выбрало берег {world} своим домом."
+          ],
+          en: [
+            "Born in the waters of Sulani, drawn to human life in {world}.",
+            "Sings with the waves and collects sea stories. Hobby: {skill}.",
+            "A child of the ocean who chose the shore of {world} as home."
+          ]
+        }
+      },
+      alien: {
+        icon: "👽", ru: "Пришелец", en: "Alien", cat: "scifi",
+        worlds: { ru: ["Стрэйнджервилл", "Сиксам", "Ньюкрест"], en: ["Strangerville", "Sixam", "Newcrest"] },
+        asp: { ru: ["Странствующий учёный", "Космический рейнджер", "Секретный агент"], en: ["Nerd Brain", "Space Ranger", "Secret Agent"] },
+        traits: { ru: ["Странный", "Гений", "Скептик", "Инсайдер"], en: ["Odd", "Genius", "Skeptic", "Insider"] },
+        story: {
+          ru: [
+            "Замаскированный(ая) пришелец изучает земную жизнь в {world}.",
+            "Собрал(а) коллекцию земных привычек в {world}. Увлечение — «{skill}».",
+            "Прибыл(а) с Сиксама, чтобы понять людей из {world}."
+          ],
+          en: [
+            "A disguised alien studying human life in {world}.",
+            "Collects Earth habits in {world}. Hobby: {skill}.",
+            "Came from Sixam to understand the people of {world}."
+          ]
+        }
+      },
+      ghost: {
+        icon: "👻", ru: "Призрак", en: "Ghost", cat: "fantasy",
+        worlds: { ru: ["Форготн Холлоу", "Винденбург", "Willow Creek"], en: ["Forgotten Hollow", "Windenburg", "Willow Creek"] },
+        asp: { ru: ["Душа компании", "Романтический исследователь", "Мастер чародейства"], en: ["Life of the Party", "Romantic Explorer", "Spellcraft Master"] },
+        traits: { ru: ["Мрачный", "Романтик", "Книжный червь", "Своенравный"], en: ["Gloomy", "Romantic", "Bookworm", "Free Spirit"] },
+        story: {
+          ru: [
+            "Дух прошлого {world}, который не готов покинуть любимый дом.",
+            "Помнит {world} совсем другим. Увлечение — «{skill}».",
+            "Тихо бродит по коридорам {world} и ждёт старого друга."
+          ],
+          en: [
+            "A lingering spirit of {world} unwilling to leave a beloved home.",
+            "Remembers {world} very differently. Hobby: {skill}.",
+            "Quietly wanders the halls of {world}, waiting for an old friend."
+          ]
+        }
+      }
+    };
+
+    const TRAITS_POOL = {
+      cute: { ru: ["Добрый", "Творческий", "Романтик", "Жизнерадостный", "Душа компании", "Книжный червь"], en: ["Good", "Creative", "Romantic", "Cheerful", "Outgoing", "Bookworm"] },
+      fantasy: { ru: ["Мрачный", "Гений", "Своенравный", "Инсайдер", "Харизматичный", "Скептик"], en: ["Gloomy", "Genius", "Free Spirit", "Insider", "Charismatic", "Skeptic"] },
+      classic: { ru: ["Амбициозный", "Перфекционист", "Сноб", "Верный", "Семьянин", "Этикет"], en: ["Ambitious", "Perfectionist", "Snob", "Loyal", "Family-Oriented", "Proper"] },
+      modern: { ru: ["Креативный", "Социальный", "Карьерист", "Модник", "Бунтарь", "Энергичный"], en: ["Creative", "Social", "Ambitious", "Materialistic", "Rebel", "Energetic"] },
+      island: { ru: ["Любитель природы", "Беззаботный", "Добрый", "Рыболов", "Спокойный", "Активный"], en: ["Nature Lover", "Carefree", "Kind", "Angler", "Calm", "Active"] },
+      country: { ru: ["Любитель животных", "Домосед", "Трудяга", "Садовод", "Простой", "Верный"], en: ["Animal Lover", "Homebody", "Hardworking", "Green Thumb", "Simple", "Loyal"] },
+      scifi: { ru: ["Безумный учёный", "Скептик", "Карьерист", "Индивидуалист", "Странный", "Гений"], en: ["Erratic", "Skeptic", "Ambitious", "Individualist", "Odd", "Genius"] },
+      ru: { ru: ["Верный", "Семьянин", "Меломан", "Трудяга", "Остроумный", "Романтик"], en: ["Loyal", "Family-Oriented", "Music Lover", "Hardworking", "Witty", "Romantic"] }
+    };
+
+    const CAREERS = {
+      ru: ["Бариста","Программист","Врач","Актёр","Художник","Писатель","Шеф-повар","Космонавт","Детектив","Учёный","Бизнесмен","Музыкант","Фотограф","Стилист","Спасатель","Блогер","Ветеринар","Садовод","Эколог","Критик","Спортсмен","Социальный работник","Секретный агент","Киберспортсмен","Учитель","Полицейский","Пожарный","Дизайнер интерьеров","Пилот","Модель"],
+      en: ["Barista","Programmer","Doctor","Actor","Painter","Writer","Chef","Astronaut","Detective","Scientist","Businessperson","Musician","Photographer","Stylist","Lifeguard","Blogger","Veterinarian","Gardener","Civil Designer","Critic","Athlete","Social Worker","Secret Agent","Pro Gamer","Teacher","Police Officer","Firefighter","Interior Designer","Pilot","Model"]
+    };
+
+    const SKILLS = {
+      ru: ["Кулинария","Смешивание напитков","Логика","Харизма","Творчество","Писательство","Игра на гитаре","Игра на пианино","Игра на скрипке","Фитнес","Ракетостроение","Программирование","Садоводство","Рыболовство","Вязание","Фотография","Медиа-производство","Верховая езда","Выпечка","Дзен"],
+      en: ["Cooking","Mixology","Logic","Charisma","Creativity","Writing","Guitar","Piano","Violin","Fitness","Rocket Science","Programming","Gardening","Fishing","Knitting","Photography","Media Production","Horse Riding","Baking","Wellness"]
+    };
+
+    const LOTS = {
+      ru: ["Уютный коттедж", "Пентхаус с видом", "Домик у пляжа", "Старинный особняк", "Лофт в центре", "Фермерский участок", "Стеклянная вилла", "Лесной домик", "Таунхаус"],
+      en: ["Cozy Cottage", "City Penthouse", "Beach House", "Victorian Manor", "Downtown Loft", "Farmstead", "Glass Villa", "Forest Cabin", "Townhouse"]
+    };
+
+    const PET_DATA = {
+      cat: {
+        icon: "🐱", ru: "Кошка", en: "Cat",
+        bg: "linear-gradient(135deg,#ffe6f2,#ffc2e0)",
+        names: {
+          ru: ["Луна","Белла","Мило","Симба","Нала","Муся","Клео","Тигра","Мисти","Тень","Печенька","Тыква","Перчик","Имбирь","Орео","Суши","Мочи","Карамель","Пушок","Феликс","Барсик","Мурка"],
+          en: ["Luna","Bella","Milo","Simba","Nala","Whiskers","Cleo","Tiger","Misty","Shadow","Biscuit","Pumpkin","Pepper","Ginger","Oreo","Sushi","Mochi","Caramel","Dusty","Felix"]
+        },
+        breeds: {
+          ru: ["Британская короткошёрстная","Мейн-кун","Сфинкс","Шотландская вислоухая","Сиамская","Персидская","Рыжий дворянин","Трёхцветная"],
+          en: ["British Shorthair","Maine Coon","Sphynx","Scottish Fold","Siamese","Persian","Orange Tabby","Calico"]
+        }
+      },
+      dog: {
+        icon: "🐶", ru: "Собака", en: "Dog",
+        bg: "linear-gradient(135deg,#d9f0ff,#b8dcff)",
+        names: {
+          ru: ["Макс","Бадди","Чарли","Рокки","Дейзи","Сэйди","Бейли","Купер","Люси","Медведь","Луна","Тоби","Зевс","Рози","Дюк","Мило","Олли","Рокси","Финн","Нова"],
+          en: ["Max","Buddy","Charlie","Rocky","Daisy","Sadie","Bailey","Cooper","Lucy","Bear","Luna","Toby","Zeus","Rosie","Duke","Milo","Ollie","Roxy","Finn","Nova"]
+        },
+        breeds: {
+          ru: ["Корги","Хаски","Лабрадор","Золотистый ретривер","Французский бульдог","Овчарка","Мопс","Пудель","Далматинец"],
+          en: ["Corgi","Husky","Labrador","Golden Retriever","French Bulldog","Shepherd","Pug","Poodle","Dalmatian"]
+        }
+      },
+      horse: {
+        icon: "🐴", ru: "Лошадь", en: "Horse",
+        bg: "linear-gradient(135deg,#e6f4d7,#d0e8b8)",
+        names: {
+          ru: ["Спирит","Тень","Комета","Блейз","Звезда","Дюк","Белль","Шторм","Рейнджер","Ива","Маверик","Цыганка","Шайенн","Бандит","Патриот","Луна","Аполлон","Затмение","Сахара","Амиго"],
+          en: ["Spirit","Shadow","Comet","Blaze","Star","Duke","Belle","Storm","Ranger","Willow","Maverick","Dakota","Cheyenne","Bandit","Patriot","Luna","Apollo","Eclipse","Sahara","Amigo"]
+        },
+        breeds: {
+          ru: ["Арабская","Андалузская","Мустанг","Фризская","Аппалуза","Клейдесдаль","Паломино"],
+          en: ["Arabian","Andalusian","Mustang","Friesian","Appaloosa","Clydesdale","Palomino"]
+        }
+      }
+    };
+
+    const PET_AGES = { ru: ["Молодой", "Взрослый", "Пожилой"], en: ["Young", "Adult", "Elder"] };
+    const PET_TRAITS = {
+      ru: ["Ласковый","Игривый","Ленивый","Хитрый","Преданный","Независимый","Шумный","Трусливый","Умный","Обжора"],
+      en: ["Affectionate","Playful","Lazy","Sly","Loyal","Independent","Loud","Skittish","Smart","Glutton"]
+    };
+
+    const SYL_START = ["Ael", "Bri", "Cal", "Dra", "Eld", "Fae", "Glo", "Hyl", "Iso", "Jor", "Kel", "Lyr", "Mor", "Nym", "Ori", "Pyr", "Quel", "Rho", "Syl", "Thal", "Umb", "Val", "Wyn", "Xan", "Yse", "Zeph"];
+    const SYL_MID = ["a", "e", "i", "o", "u", "ae", "ia", "io", "ea", "ei"];
+    const SYL_END = ["dor", "lia", "rion", "wyn", "thas", "riel", "mira", "nis", "lune", "vane", "sara", "thiel", "gorn", "fira", "nox"];
+
+    const AVATAR_THEMES = {
+      cute: { bg1: "#ffe6f2", bg2: "#c8f7dc", hair: ["#5d3a1a", "#d97b4f", "#f4c95d", "#3b2a26"], skin: ["#ffd8b8", "#f7c29c", "#e8a87c"] },
+      fantasy: { bg1: "#2c1b4d", bg2: "#6b2fa0", hair: ["#e0e0ff", "#a855f7", "#1f1f2e", "#f43f5e"], skin: ["#f5d0fe", "#e2e8f0", "#c4b5fd"] },
+      classic: { bg1: "#f3e8d8", bg2: "#d4b483", hair: ["#3d2b1f", "#8b5a2b", "#c9a227"], skin: ["#fadcb7", "#e8be94"] },
+      modern: { bg1: "#d9f0ff", bg2: "#ffd6e8", hair: ["#1e1e1e", "#6b21a8", "#ec4899", "#f59e0b"], skin: ["#f5cba7", "#e0ac69", "#c68642", "#8d5524"] },
+      island: { bg1: "#b2f7ef", bg2: "#ffd166", hair: ["#2b1d14", "#4a2c1d", "#111827"], skin: ["#e0ac69", "#c68642", "#8d5524", "#f1c27d"] },
+      country: { bg1: "#e6f4d7", bg2: "#fce1c2", hair: ["#8b4513", "#d2a679", "#4a3525"], skin: ["#ffe0bd", "#f1c27d"] },
+      scifi: { bg1: "#0f172a", bg2: "#0ea5e9", hair: ["#38bdf8", "#a855f7", "#f43f5e", "#e2e8f0"], skin: ["#cbd5e1", "#fde68a", "#a7f3d0"] },
+      ru: { bg1: "#e0e7ff", bg2: "#fae8ff", hair: ["#d4a373", "#3b2a26", "#eab308"], skin: ["#ffe5d0", "#f5cba7"] }
+    };
+
+    let state = {
+      category: "all",
+      gender: "any",
+      format: "full",
+      occult: "any",
+      mode: "sim",
+      lang: safeStorage.get("sims4_lang", "ru"),
+      dark: safeStorage.get("sims4_dark", false),
+      current: null,
+      household: null,
+      pet: null
+    };
+    if (!UI[state.lang]) state.lang = "ru";
+    let favorites = safeStorage.get("sims4_favs_v2", []);
+
+    const simNameEl = document.getElementById("simName");
+    const nameVibeEl = document.getElementById("nameVibe");
+    const nameCardEl = document.getElementById("nameCard");
+    const comboCountEl = document.getElementById("comboCount");
+    const generateBtn = document.getElementById("generateBtn");
+    const rareBtn = document.getElementById("rareBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const favBtn = document.getElementById("favBtn");
+    const favIcon = document.getElementById("favIcon");
+    const favText = document.getElementById("favText");
+    const favListEl = document.getElementById("favList");
+    const favCountEl = document.getElementById("favCount");
+    const clearFavBtn = document.getElementById("clearFavBtn");
+    const avatarBox = document.getElementById("avatarBox");
+    const simOccultEl = document.getElementById("simOccult");
+    const simCareerEl = document.getElementById("simCareer");
+    const simWorldEl = document.getElementById("simWorld");
+    const simAspEl = document.getElementById("simAspiration");
+    const simLotEl = document.getElementById("simLot");
+    const simSkillsEl = document.getElementById("simSkills");
+    const simTraitsEl = document.getElementById("simTraits");
+    const simStoryEl = document.getElementById("simStory");
+    const familyListEl = document.getElementById("familyList");
+    const petAvatarEl = document.getElementById("petAvatar");
+    const petTypeEl = document.getElementById("petType");
+    const petBreedEl = document.getElementById("petBreed");
+    const petAgeEl = document.getElementById("petAge");
+    const petTraitsEl = document.getElementById("petTraits");
+    const actionsRow = document.getElementById("actionsRow");
+    const toastEl = document.getElementById("toast");
+    const themeBtn = document.getElementById("themeBtn");
+
+    function t() { return UI[state.lang]; }
+    function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function pickRandom(arr, n) {
+      const out = [];
+      let guard = 0;
+      while (out.length < n && guard < 80) {
+        const v = rand(arr);
+        if (!out.includes(v)) out.push(v);
+        guard++;
+      }
+      return out;
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toastEl.classList.remove("show"), 1900);
+    }
+
+    function animateNameCard() {
+      nameCardEl.classList.remove("pop");
+      void nameCardEl.offsetWidth;
+      nameCardEl.classList.add("pop");
+    }
+
+    function lowerFirst(s) { return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+
+    function ruFemaleSurname(base) {
+      if (/[ая]$/.test(base)) return base;
+      return base + "а";
+    }
+
+    function prepareName(firstRaw, lastBaseRaw, cat, gender) {
+      let first = firstRaw;
+      let last = lastBaseRaw;
+      if (cat === "ru" && gender === "f") last = ruFemaleSurname(last);
+      if (state.lang === "en") {
+        first = translit(first);
+        last = translit(last);
+      }
+      return { first, last };
+    }
+
+    function getCategoriesList() {
+      if (state.category === "all") return Object.keys(DB);
+      return [state.category];
+    }
+
+    function collectFirstNames(cats) {
+      const out = [];
+      cats.forEach(cat => {
+        const fObj = DB[cat].first;
+        if (state.gender === "f") out.push(...(fObj.f || []), ...(fObj.u || []));
+        else if (state.gender === "m") out.push(...(fObj.m || []), ...(fObj.u || []));
+        else if (state.gender === "u") out.push(...(fObj.u || []));
+        else out.push(...(fObj.f || []), ...(fObj.m || []), ...(fObj.u || []));
+      });
+      return out.length ? out : ["Willow"];
+    }
+
+    function collectLastNames(cats) {
+      const out = [];
+      cats.forEach(cat => out.push(...(DB[cat].last || [])));
+      return out.length ? out : ["Hart"];
+    }
+
+    function resolveGender(firstRaw, cat) {
+      if (state.gender === "f") return "f";
+      if (state.gender === "m") return "m";
+      const fObj = DB[cat].first;
+      if ((fObj.f || []).includes(firstRaw)) return "f";
+      if ((fObj.m || []).includes(firstRaw)) return "m";
+      return Math.random() < 0.5 ? "f" : "m";
+    }
+
+    function chooseOccult() {
+      if (state.occult === "normal") return "normal";
+      if (state.occult !== "any") return state.occult;
+      const keys = ["vampire", "werewolf", "spellcaster", "mermaid", "alien", "ghost"];
+      return Math.random() < 0.72 ? "normal" : rand(keys);
+    }
+
+    function pickTraits(cat, occult, count) {
+      const lang = state.lang;
+      const pool = [];
+      if (occult && occult !== "normal" && OCCULTS[occult].traits) {
+        pool.push(...OCCULTS[occult].traits[lang]);
+      }
+      const basePool = (TRAITS_POOL[cat] && TRAITS_POOL[cat][lang]) || TRAITS_POOL.cute[lang];
+      pool.push(...basePool);
+      const out = [];
+      let guard = 0;
+      while (out.length < count && guard < 80) {
+        const tr = rand(pool);
+        if (!out.includes(tr)) out.push(tr);
+        guard++;
+      }
+      return out;
+    }
+
+    function fillStory(template, world, skill, career, trait) {
+      return template
+        .replace(/{world}/g, world)
+        .replace(/{skill}/g, skill)
+        .replace(/{career}/g, state.lang === "ru" ? lowerFirst(career) : career)
+        .replace(/{trait}/g, trait);
+    }
+
+    function makeAvatarSvg(cat) {
+      const theme = AVATAR_THEMES[cat] || AVATAR_THEMES.cute;
+      const hairColor = rand(theme.hair);
+      const skin = rand(theme.skin);
+      const bg1 = theme.bg1;
+      const bg2 = theme.bg2;
+      const isLong = Math.random() > 0.45;
+      const gid = "grad_" + Math.random().toString(36).slice(2, 9);
+
+      const hairBack = isLong
+        ? `<path d="M22 42 C20 18, 78 18, 78 42 L82 76 C70 82, 62 72, 60 62 L60 42 L40 42 L40 62 C38 72, 30 82, 18 76 Z" fill="${hairColor}"/>`
+        : "";
+      const hairFront = `<path d="M28 42 C28 22, 72 22, 72 42 C68 32, 58 28, 50 30 C42 26, 32 32, 28 42 Z" fill="${hairColor}"/>`;
+
+      return `
+        <svg viewBox="0 0 100 100" width="84" height="84" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${bg1}"/>
+              <stop offset="100%" stop-color="${bg2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="100" height="100" fill="url(#${gid})"/>
+          <polygon points="50,6 57,20 50,34 43,20" fill="#4cd137" opacity="0.9"/>
+          ${hairBack}
+          <ellipse cx="50" cy="82" rx="26" ry="22" fill="#ffffff" opacity="0.92"/>
+          <rect x="43" y="58" width="14" height="16" rx="6" fill="${skin}"/>
+          <ellipse cx="50" cy="47" rx="19" ry="21" fill="${skin}"/>
+          ${hairFront}
+          <circle cx="43" cy="48" r="2.2" fill="#1e2749"/>
+          <circle cx="57" cy="48" r="2.2" fill="#1e2749"/>
+          <path d="M45 56 Q50 60 55 56" stroke="#d84b76" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    // ==== Одиночный сим ====
+    function buildProceduralRaw(cat) {
+      let firstRaw, gender;
+      if (cat === "ru") {
+        gender = state.gender === "f" ? "f" : state.gender === "m" ? "m" : (Math.random() < 0.5 ? "f" : "m");
+        const stems = ["Вел", "Миро", "Яро", "Свет", "Злат", "Добро", "Любо", "Радо"];
+        const ends = gender === "f" ? ["слава", "мира", "света", "дара"] : ["слав", "мир", "свет", "дар"];
+        firstRaw = rand(stems) + rand(ends);
+        firstRaw = firstRaw.charAt(0).toUpperCase() + firstRaw.slice(1);
+      } else {
+        const raw = rand(SYL_START) + rand(SYL_MID) + rand(SYL_END);
+        firstRaw = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+        gender = state.gender === "f" ? "f" : state.gender === "m" ? "m" : (Math.random() < 0.5 ? "f" : "m");
+      }
+      const lastBaseRaw = rand(DB[cat].last);
+      return { firstRaw, lastBaseRaw, gender };
+    }
+
+    function createSimCandidate(useProcedural) {
+      const lang = state.lang;
+      const occult = chooseOccult();
+
+      let cat = state.category;
+      if (cat === "all") {
+        if (occult !== "normal" && OCCULTS[occult].cat) cat = OCCULTS[occult].cat;
+        else cat = rand(Object.keys(DB));
+      }
+      const catData = DB[cat];
+
+      let firstRaw, lastBaseRaw, gender;
+      if (useProcedural) {
+        const p = buildProceduralRaw(cat);
+        firstRaw = p.firstRaw;
+        lastBaseRaw = p.lastBaseRaw;
+        gender = p.gender;
+      } else {
+        const firsts = collectFirstNames([cat]);
+        firstRaw = rand(firsts);
+        lastBaseRaw = rand(DB[cat].last);
+        gender = resolveGender(firstRaw, cat);
+      }
+
+      const { first, last } = prepareName(firstRaw, lastBaseRaw, cat, gender);
+
+      let displayName = `${first} ${last}`;
+      if (state.format === "first") displayName = first;
+      if (state.format === "last") displayName = last;
+
+      const occ = OCCULTS[occult];
+      const worldPool = (occult !== "normal" && occ.worlds) ? occ.worlds[lang] : catData.world[lang];
+      const aspPool = (occult !== "normal" && occ.asp) ? occ.asp[lang] : catData.aspiration[lang];
+
+      const world = rand(worldPool);
+      const aspiration = rand(aspPool);
+      const lot = rand(LOTS[lang]);
+      const career = rand(CAREERS[lang]);
+      const skills = pickRandom(SKILLS[lang], 2);
+      const traits = pickTraits(cat, occult, 3);
+
+      const storyPool = (occ.story && occ.story[lang]) ? occ.story[lang] : OCCULTS.normal.story[lang];
+      const story = fillStory(rand(storyPool), world, skills[0], career, traits[0]);
+
+      const occultDisplay = occult === "normal" ? occ[lang] : `${occ.icon} ${occ[lang]}`;
+
+      return {
+        displayName, first, last, cat, gender, occult,
+        occultDisplay,
+        label: catData.label[lang] || catData.label.ru,
+        world, aspiration, lot, career, skills, traits, story
+      };
+    }
+
+    function generateSim(useProcedural = false) {
+      let c = createSimCandidate(useProcedural);
+      let attempts = 0;
+      while (state.current && state.current.displayName === c.displayName && attempts < 6) {
+        c = createSimCandidate(useProcedural);
+        attempts++;
+      }
+      state.current = c;
+      renderSim();
+      animateNameCard();
+    }
+
+    function renderSim() {
+      const c = state.current;
+      if (!c) return;
+      simNameEl.textContent = c.displayName;
+      nameVibeEl.textContent = c.label;
+      simOccultEl.textContent = c.occultDisplay;
+      simCareerEl.textContent = c.career;
+      simWorldEl.textContent = c.world;
+      simAspEl.textContent = c.aspiration;
+      simLotEl.textContent = c.lot;
+      simSkillsEl.textContent = c.skills.join(", ");
+      simTraitsEl.innerHTML = c.traits.map(tr => `<span class="trait-tag">${tr}</span>`).join("");
+      simStoryEl.textContent = c.story;
+      avatarBox.innerHTML = makeAvatarSvg(c.cat);
+      updateFavButton();
+    }
+
+    // ==== Питомцы ====
+    function makePetObject() {
+      const types = ["cat", "dog", "horse"];
+      const type = rand(types);
+      const d = PET_DATA[type];
+      const lang = state.lang;
+      const name = rand(d.names[lang]);
+      const breed = rand(d.breeds[lang]);
+      const age = rand(PET_AGES[lang]);
+      const traits = pickRandom(PET_TRAITS[lang], 2);
+      return {
+        type, icon: d.icon, bg: d.bg,
+        typeLabel: d[lang], name, breed, age, traits,
+        displayName: name
+      };
+    }
+
+    function generatePet() {
+      let p = makePetObject();
+      let attempts = 0;
+      while (state.pet && state.pet.name === p.name && attempts < 6) {
+        p = makePetObject();
+        attempts++;
+      }
+      state.pet = p;
+      renderPet();
+      animateNameCard();
+    }
+
+    function renderPet() {
+      const p = state.pet;
+      if (!p) return;
+      simNameEl.textContent = p.name;
+      nameVibeEl.textContent = `${p.typeLabel} • ${p.breed}`;
+      petAvatarEl.style.background = p.bg;
+      petAvatarEl.innerHTML = `<div style="font-size:44px;line-height:1;">${p.icon}</div>`;
+      petTypeEl.textContent = p.typeLabel;
+      petBreedEl.textContent = p.breed;
+      petAgeEl.textContent = p.age;
+      petTraitsEl.innerHTML = p.traits.map(tr => `<span class="trait-tag">${tr}</span>`).join("");
+    }
+
+    // ==== Домохозяйство ====
+    function ruFamilyGenitive(base) {
+      if (/(ов|ев|ёв|ин|ын)$/i.test(base)) return base + "ых";
+      return base;
+    }
+
+    function householdTitle(surnameBase, cat) {
+      if (state.lang === "en") {
+        return "The " + translit(surnameBase) + " Household";
+      }
+      if (cat === "ru") return "Семья " + ruFamilyGenitive(surnameBase);
+      return "Семья " + surnameBase;
+    }
+
+    function makeMember(cat, surnameBase, roleType, gender) {
+      const firstPool = (gender === "f" ? DB[cat].first.f : DB[cat].first.m) || [];
+      const firstRaw = rand(firstPool.length ? firstPool : (DB[cat].first.u || ["Willow"]));
+
+      let occult = "normal";
+      if (state.occult !== "any") {
+        occult = state.occult;
+      } else if (Math.random() < 0.22) {
+        occult = rand(["vampire", "werewolf", "spellcaster", "mermaid", "alien", "ghost"]);
+      }
+
+      const { first, last } = prepareName(firstRaw, surnameBase, cat, gender);
+      const isKid = roleType === "child" || roleType === "teen";
+      const career = isKid
+        ? (state.lang === "ru" ? "Школа" : "School")
+        : rand(CAREERS[state.lang]);
+      const traits = pickTraits(cat, occult, 2);
+      const occ = OCCULTS[occult];
+
+      return {
+        first, last,
+        displayName: `${first} ${last}`,
+        gender, roleType,
+        roleLabel: t().roles[roleType],
+        occult,
+        occultLabel: occ[state.lang],
+        occultIcon: occ.icon,
+        career,
+        traits
+      };
+    }
+
+    function generateFamily() {
+      const allCats = Object.keys(DB);
+      const cat = state.category === "all" ? rand(allCats) : state.category;
+      const surnameBase = rand(DB[cat].last);
+      const size = 2 + Math.floor(Math.random() * 3); // 2..4
+
+      const roleTypes = ["adult", "partner"];
+      for (let i = 2; i < size; i++) {
+        roleTypes.push(rand(["teen", "child", "elder"]));
+      }
+
+      const members = roleTypes.slice(0, size).map(roleType => {
+        const gender = Math.random() < 0.5 ? "f" : "m";
+        return makeMember(cat, surnameBase, roleType, gender);
+      });
+
+      let pet = null;
+      if (Math.random() < 0.65) pet = makePetObject();
+
+      state.household = {
+        cat, surnameBase,
+        title: householdTitle(surnameBase, cat),
+        members, pet
+      };
+      renderFamily();
+      animateNameCard();
+    }
+
+    function renderFamily() {
+      const hh = state.household;
+      if (!hh) return;
+
+      simNameEl.textContent = hh.title;
+      nameVibeEl.textContent = `${DB[hh.cat].label[state.lang]} · ${hh.members.length} ${t().simsWord(hh.members.length)}`;
+
+      familyListEl.innerHTML = "";
+
+      hh.members.forEach(m => {
+        const card = document.createElement("div");
+        card.className = "member-card";
+
+        const avatar = document.createElement("div");
+        avatar.className = "member-avatar";
+        avatar.innerHTML = makeAvatarSvg(hh.cat);
+
+        const info = document.createElement("div");
+        info.className = "member-info";
+        info.innerHTML = `
+          <div class="member-name">
+            ${m.displayName}
+            ${m.occult !== "normal" ? `<span class="occult-badge">${m.occultIcon} ${m.occultLabel}</span>` : ""}
+          </div>
+          <div class="member-sub">${m.roleLabel} · ${m.career}</div>
+          <div class="traits-wrap">${m.traits.map(tr => `<span class="trait-tag">${tr}</span>`).join("")}</div>
+        `;
+
+        card.appendChild(avatar);
+        card.appendChild(info);
+        familyListEl.appendChild(card);
+      });
+
+      if (hh.pet) {
+        const card = document.createElement("div");
+        card.className = "member-card";
+        card.innerHTML = `
+          <div class="member-avatar" style="background:${hh.pet.bg}; font-size:26px;">${hh.pet.icon}</div>
+          <div class="member-info">
+            <div class="member-name">
+              ${hh.pet.name}
+              <span class="occult-badge">${t().petBadge}</span>
+            </div>
+            <div class="member-sub">${hh.pet.typeLabel} · ${hh.pet.breed} · ${hh.pet.age}</div>
+            <div class="traits-wrap">${hh.pet.traits.map(tr => `<span class="trait-tag">${tr}</span>`).join("")}</div>
+          </div>
+        `;
+        familyListEl.appendChild(card);
+      }
+    }
+
+    function buildHouseholdText() {
+      const hh = state.household;
+      if (!hh) return "";
+      const lines = [hh.title];
+      hh.members.forEach(m => {
+        const occ = m.occult !== "normal" ? ` [${m.occultIcon} ${m.occultLabel}]` : "";
+        lines.push(`• ${m.displayName} (${m.roleLabel}${occ}) — ${m.career} | ${m.traits.join(", ")}`);
+      });
+      if (hh.pet) {
+        lines.push(`• ${hh.pet.icon} ${hh.pet.name} (${hh.pet.typeLabel}: ${hh.pet.breed}, ${hh.pet.age}) | ${hh.pet.traits.join(", ")}`);
+      }
+      return lines.join("\n");
+    }
+
+    // ==== Общее ====
+    function generateCurrent(rare = false) {
+      if (state.mode === "sim") generateSim(rare);
+      else if (state.mode === "family") generateFamily();
+      else generatePet();
+    }
+
+    function updateFavButton() {
+      const name = state.current?.displayName;
+      const isFav = favorites.includes(name);
+      favBtn.classList.toggle("fav-active", isFav);
+      favIcon.textContent = isFav ? "❤️" : "🤍";
+      favText.textContent = isFav ? t().favActive : t().fav;
+    }
+
+    function renderFavorites() {
+      favCountEl.textContent = favorites.length;
+      favListEl.innerHTML = "";
+      if (!favorites.length) {
+        favListEl.innerHTML = `<span class="empty-msg">${t().emptyFav}</span>`;
+        return;
+      }
+      favorites.forEach(name => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "fav-chip";
+        chip.textContent = name;
+        chip.addEventListener("click", () => {
+          if (state.mode !== "sim") return;
+          simNameEl.textContent = name;
+          animateNameCard();
+          if (state.current) {
+            state.current.displayName = name;
+            updateFavButton();
+          }
+        });
+        favListEl.appendChild(chip);
+      });
+    }
+
+    function updateScreenTitle() {
+      const el = document.getElementById("screenTitle");
+      if (state.mode === "sim") el.textContent = t().screenTitleSim;
+      else if (state.mode === "family") el.textContent = t().screenTitleFamily;
+      else el.textContent = t().screenTitlePet;
+    }
+
+    function updateComboCounter() {
+      if (state.mode === "sim") {
+        const cats = getCategoriesList();
+        const firsts = collectFirstNames(cats);
+        const lasts = collectLastNames(cats);
+        const fullCombos = firsts.length * lasts.length + firsts.length + lasts.length;
+        comboCountEl.textContent = fullCombos.toLocaleString(state.lang === "ru" ? "ru-RU" : "en-US") + " " + t().combo;
+      } else if (state.mode === "family") {
+        comboCountEl.textContent = t().comboFamily;
+      } else {
+        comboCountEl.textContent = "🐱 🐶 🐴";
+      }
+    }
+
+    function updateModeVisibility() {
+      const isSim = state.mode === "sim";
+      const isFamily = state.mode === "family";
+      const isPet = state.mode === "pet";
+      document.getElementById("simView").style.display = isSim ? "" : "none";
+      document.getElementById("familyView").style.display = isFamily ? "" : "none";
+      document.getElementById("petView").style.display = isPet ? "" : "none";
+      document.getElementById("categoryRow").style.display = isPet ? "none" : "";
+      document.getElementById("occultRow").style.display = isPet ? "none" : "";
+      document.getElementById("subControls").style.display = isSim ? "" : "none";
+      favBtn.style.display = isSim ? "" : "none";
+      rareBtn.style.display = isSim ? "" : "none";
+      actionsRow.classList.toggle("single", !isSim);
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll("#modeRow .mode-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === mode);
+      });
+      updateModeVisibility();
+      updateScreenTitle();
+      updateComboCounter();
+      generateCurrent(false);
+    }
+
+    function applyLanguage() {
+      const dict = t();
+      document.documentElement.lang = state.lang;
+      document.getElementById("ribbonText").textContent = dict.ribbon;
+      document.getElementById("generateLabel").textContent = dict.generate;
+      document.getElementById("copyLabel").textContent = dict.copy;
+      document.getElementById("rareLabel").textContent = dict.rare;
+      document.getElementById("favHeadLabel").textContent = dict.favHead;
+      document.getElementById("clearLabel").textContent = dict.clear;
+      document.getElementById("lblWorld").textContent = dict.lblWorld;
+      document.getElementById("lblAsp").textContent = dict.lblAsp;
+      document.getElementById("lblLot").textContent = dict.lblLot;
+      document.getElementById("lblOccult").textContent = dict.lblOccult;
+      document.getElementById("lblCareer").textContent = dict.lblCareer;
+      document.getElementById("lblSkills").textContent = dict.lblSkills;
+      document.getElementById("lblPetType").textContent = dict.lblPetType;
+      document.getElementById("lblPetBreed").textContent = dict.lblPetBreed;
+      document.getElementById("lblPetAge").textContent = dict.lblPetAge;
+      document.getElementById("lblPetTraits").textContent = dict.lblPetTraits;
+
+      document.querySelectorAll("#modeRow .mode-btn").forEach(btn => {
+        btn.textContent = dict.modes[btn.dataset.mode];
+      });
+      document.querySelectorAll("#occultRow .pill").forEach(btn => {
+        btn.textContent = dict.occults[btn.dataset.occ];
+      });
+      document.querySelectorAll("#genderRow .mini-pill").forEach(btn => {
+        btn.textContent = dict.genders[btn.dataset.gender];
+      });
+      document.querySelectorAll("#formatRow .mini-pill").forEach(btn => {
+        btn.textContent = dict.formats[btn.dataset.format];
+      });
+      document.querySelectorAll("#categoryRow .pill").forEach(btn => {
+        btn.textContent = dict.cats[btn.dataset.cat];
+      });
+
+      updateScreenTitle();
+      updateComboCounter();
+      renderFavorites();
+      updateFavButton();
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle("dark", state.dark);
+      themeBtn.textContent = state.dark ? "☀️" : "🌙";
+    }
+
+    // ==== Обработчики ====
+    document.querySelectorAll("#modeRow .mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+    });
+
+    document.querySelectorAll("#categoryRow .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#categoryRow .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.category = btn.dataset.cat;
+        updateComboCounter();
+        if (state.mode !== "pet") generateCurrent(false);
+      });
+    });
+
+    document.querySelectorAll("#occultRow .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#occultRow .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.occult = btn.dataset.occ;
+        if (state.mode !== "pet") generateCurrent(false);
+      });
+    });
+
+    document.querySelectorAll("#genderRow .mini-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#genderRow .mini-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.gender = btn.dataset.gender;
+        updateComboCounter();
+        if (state.mode === "sim") generateCurrent(false);
+      });
+    });
+
+    document.querySelectorAll("#formatRow .mini-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#formatRow .mini-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.format = btn.dataset.format;
+        if (state.mode === "sim" && state.current) {
+          const c = state.current;
+          c.displayName = state.format === "first" ? c.first : state.format === "last" ? c.last : `${c.first} ${c.last}`;
+          renderSim();
+          animateNameCard();
+        }
+      });
+    });
+
+    document.querySelectorAll("#langRow .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const newLang = btn.dataset.lang;
+        if (newLang === state.lang) return;
+        state.lang = newLang;
+        safeStorage.set("sims4_lang", newLang);
+        document.querySelectorAll("#langRow .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === newLang));
+        applyLanguage();
+        generateCurrent(false);
+      });
+    });
+
+    themeBtn.addEventListener("click", () => {
+      state.dark = !state.dark;
+      safeStorage.set("sims4_dark", state.dark);
+      applyTheme();
+    });
+
+    generateBtn.addEventListener("click", () => generateCurrent(false));
+
+    rareBtn.addEventListener("click", () => {
+      generateCurrent(true);
+      showToast(t().toasts.rare);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      let text = "";
+      let isFamily = false;
+      if (state.mode === "sim") text = state.current?.displayName || simNameEl.textContent;
+      else if (state.mode === "family") { text = buildHouseholdText(); isFamily = true; }
+      else text = state.pet?.name || simNameEl.textContent;
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        if (isFamily) showToast(t().toasts.copiedFamily);
+        else showToast(t().toasts.copied + text);
+      } catch (e) {
+        showToast(isFamily ? t().toasts.copiedFamily : text);
+      }
+    });
+
+    favBtn.addEventListener("click", () => {
+      if (state.mode !== "sim") return;
+      const name = state.current?.displayName;
+      if (!name) return;
+      if (favorites.includes(name)) {
+        favorites = favorites.filter(n => n !== name);
+        showToast(t().toasts.favRem);
+      } else {
+        favorites.unshift(name);
+        favorites = favorites.slice(0, 30);
+        showToast(t().toasts.favAdd);
+      }
+      safeStorage.set("sims4_favs_v2", favorites);
+      renderFavorites();
+      updateFavButton();
+    });
+
+    clearFavBtn.addEventListener("click", () => {
+      favorites = [];
+      safeStorage.set("sims4_favs_v2", favorites);
+      renderFavorites();
+      updateFavButton();
+      showToast(t().toasts.cleared);
+    });
+
+    // ==== Инициализация ====
+    document.querySelectorAll("#langRow .seg-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.lang === state.lang);
+    });
+    applyTheme();
+    applyLanguage();
+    updateModeVisibility();
+    generateCurrent(false);
+    renderFavorites();
+  </script>
+</body>
+</html>
